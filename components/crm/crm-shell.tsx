@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Sidebar from './sidebar'
 
-export default function CrmShell({ children }: { children: React.ReactNode }) {
+export default function CrmShell({ children, userRol }: { children: React.ReactNode; userRol?: string | null }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
 
@@ -53,7 +53,7 @@ export default function CrmShell({ children }: { children: React.ReactNode }) {
           ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
-        <Sidebar onNavigate={() => setOpen(false)} />
+        <Sidebar onNavigate={() => setOpen(false)} userRol={userRol ?? null} />
       </div>
 
       <main className="flex-1 overflow-auto pt-14 lg:pt-0">

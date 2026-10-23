@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
-const navItems = [
+type NavItem = { href: string; label: string; icon: string; soloAdmin?: boolean }
+
+const navItems: NavItem[] = [
   { href: '/crm/dashboard',  label: 'Dashboard',  icon: '📊' },
   { href: '/crm/aliados',    label: 'Aliados',    icon: '🤝' },
   { href: '/crm/pipeline',   label: 'Pipeline',   icon: '📋' },
@@ -12,17 +14,18 @@ const navItems = [
   { href: '/crm/motorizado', label: 'Motorizado', icon: '🏍️' },
   { href: '/crm/presencia',  label: 'Presencia',  icon: '🌎' },
   { href: '/crm/ventas',     label: 'Ventas',     icon: '💵' },
-  { href: '/crm/caja',       label: 'Caja',       icon: '💰' },
-  { href: '/crm/inventario', label: 'Inventario', icon: '📦' },
+  { href: '/crm/caja',       label: 'Caja',       icon: '💰', soloAdmin: true },
+  { href: '/crm/inventario', label: 'Inventario', icon: '📦', soloAdmin: true },
   { href: '/crm/objetivos',  label: 'Objetivos',  icon: '🎯' },
   { href: '/crm/productos',  label: 'Productos',  icon: '🥥' },
   { href: '/crm/publicidad', label: 'Publicidad', icon: '📣' },
 ]
 
-export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+export default function Sidebar({ onNavigate, userRol }: { onNavigate?: () => void; userRol?: string | null }) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
+  const items = navItems.filter(item => !item.soloAdmin || userRol !== 'limitado')
 
   async function handleLogout() {
     await supabase.auth.signOut()
@@ -45,7 +48,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1">
-        {navItems.map(item => {
+        {items.map(item => {
           const active = pathname === item.href || pathname.startsWith(item.href + '/')
           return (
             <Link

@@ -36,6 +36,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // Role gate: rol='limitado' no puede entrar a /caja ni /inventario.
+  // Default (sin rol) = acceso completo.
+  if (user) {
+    const rol = (user.app_metadata?.rol as string | undefined) ?? null
+    const esRestringido = path.startsWith('/crm/caja') || path.startsWith('/crm/inventario')
+    if (rol === 'limitado' && esRestringido) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/crm/dashboard'
+      return NextResponse.redirect(url)
+    }
+  }
+
   return supabaseResponse
 }
 
