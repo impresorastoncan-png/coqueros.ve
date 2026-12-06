@@ -12,10 +12,14 @@ export default function AliadoForm({
   aliado,
   stages,
   productos = [],
+  onGuardado,
+  onCancelar,
 }: {
   aliado?: Aliado
   stages: PipelineStage[]
-  productos?: Producto[]
+  productos?: Pick<Producto, 'id' | 'nombre' | 'presentacion' | 'activo'>[]
+  onGuardado?: () => void
+  onCancelar?: () => void
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -23,11 +27,11 @@ export default function AliadoForm({
 
   const [form, setForm] = useState({
     nombre: aliado?.nombre ?? '',
-    modelo_negocio: aliado?.modelo_negocio ?? '',
+    modelo_negocio: (aliado?.modelo_negocio ?? '') as ModeloNegocio | '',
     tipo: aliado?.tipo ?? 'cafetería',
     zona: aliado?.zona ?? '',
     direccion: aliado?.direccion ?? '',
-    pipeline_stage_id: aliado?.pipeline_stage_id ?? (stages[0]?.id ?? ''),
+    pipeline_stage_id: aliado ? aliado.pipeline_stage_id ?? '' : stages[0]?.id ?? '',
     producto_principal_id: aliado?.producto_principal_id ?? '',
     producto_interes_id: aliado?.producto_interes_id ?? '',
     rif: aliado?.rif ?? '',
@@ -50,18 +54,21 @@ export default function AliadoForm({
     setError(null)
     startTransition(async () => {
       try {
+        const etapa = form.pipeline_stage_id || null
+        const mismaEtapa = aliado?.pipeline_stage_id === etapa
         const payload = {
           ...form,
           modelo_negocio: form.modelo_negocio || null,
+          pipeline_stage_id: etapa,
           lat: form.lat ? parseFloat(form.lat) : null,
           lng: form.lng ? parseFloat(form.lng) : null,
-          // Producto principal solo aplica en Activo; producto de interés solo en potenciales.
-          producto_principal_id: esActivo ? (form.producto_principal_id || null) : null,
-          producto_interes_id: esActivo ? null : (form.producto_interes_id || null),
+          producto_principal_id: esActivo || mismaEtapa ? form.producto_principal_id || null : null,
+          producto_interes_id: !esActivo || mismaEtapa ? form.producto_interes_id || null : null,
         }
         if (aliado) {
-          await actualizarAliado(aliado.id, payload as Parameters<typeof actualizarAliado>[1])
-          router.push(`/crm/aliados/${aliado.id}`)
+          await actualizarAliado(aliado.id, payload)
+          if (onGuardado) onGuardado()
+          else router.refresh()
         } else {
           await crearAliado(payload as Parameters<typeof crearAliado>[0])
           router.push('/crm/aliados')
@@ -122,6 +129,7 @@ export default function AliadoForm({
             className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             <option value="">Seleccionar zona</option>
+            {aliado?.zona && !ZONAS.includes(aliado.zona) && <option value={aliado.zona}>{aliado.zona}</option>}
             {ZONAS.map(z => <option key={z} value={z}>{z}</option>)}
           </select>
         </div>
@@ -171,6 +179,7 @@ export default function AliadoForm({
             onChange={e => set('pipeline_stage_id', e.target.value)}
             className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
+            <option value="">Sin etapa</option>
             {stages.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
           </select>
         </div>
@@ -200,7 +209,7 @@ export default function AliadoForm({
             className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             <option value="">— Sin definir —</option>
-            {productos.map(p => (
+            {productos.filter(p => p.activo || p.id === aliado?.producto_principal_id).map(p => (
               <option key={p.id} value={p.id}>
                 {p.nombre} · {p.presentacion}
               </option>
@@ -222,7 +231,7 @@ export default function AliadoForm({
             className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             <option value="">— Sin definir —</option>
-            {productos.map(p => (
+            {productos.filter(p => p.activo || p.id === aliado?.producto_interes_id).map(p => (
               <option key={p.id} value={p.id}>
                 {p.nombre} · {p.presentacion}
               </option>
@@ -247,10 +256,10 @@ export default function AliadoForm({
       </div>
 
       {error && (
-        <p className="text-crm-danger text-sm bg-red-400/10 border border-crm-danger/20 rounded-md px-3 py-2">{error}</p>
+        <p role="alert" className="text-crm-danger text-sm bg-red-400/10 border border-crm-danger/20 rounded-md px-3 py-2">{error}</p>
       )}
 
-      <div className="flex gap-3 pt-2">
+      <div className="flex flex-wrap gap-3 pt-2">
         <button
           type="submit"
           disabled={pending}
@@ -260,7 +269,8 @@ export default function AliadoForm({
         </button>
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={onCancelar ?? (() => router.back())}
+          disabled={pending}
           className="text-crm-muted hover:text-crm-ink border border-crm-line hover:border-crm-line text-sm font-medium px-6 py-2.5 rounded-md transition-colors"
         >
           Cancelar

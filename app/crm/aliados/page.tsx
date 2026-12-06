@@ -37,9 +37,10 @@ export default async function AliadosPage({
   if (tipo) query = query.eq('tipo', tipo)
   if (q) query = query.ilike('nombre', `%${q}%`)
 
-  const [{ data: aliadosData }, { data: stages }] = await Promise.all([
+  const [{ data: aliadosData }, { data: stages }, { data: productos }] = await Promise.all([
     query,
     supabase.from('pipeline_stages').select('*').order('orden'),
+    supabase.from('productos').select('id,nombre,presentacion,activo').order('nombre').order('presentacion'),
   ])
 
   const aliados = (aliadosData ?? []) as Aliado[]
@@ -108,7 +109,7 @@ export default async function AliadosPage({
           <Link href="/crm/aliados/nuevo" className="text-crm-accent hover:underline">Crear el primero</Link>
         </div>
       ) : (
-        <AliadosSecciones activos={activos} potenciales={gruposPotenciales} />
+        <AliadosSecciones activos={activos} potenciales={gruposPotenciales} stages={stages ?? []} productos={productos ?? []} />
       )}
     </div>
   )

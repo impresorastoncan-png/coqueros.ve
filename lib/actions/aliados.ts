@@ -10,7 +10,7 @@ export async function crearAliado(data: {
   tipo: TipoAliado
   zona: string
   direccion: string
-  pipeline_stage_id: string
+  pipeline_stage_id: string | null
   producto_principal_id?: string | null
   producto_interes_id?: string | null
   tiene_nevera: boolean
@@ -37,7 +37,7 @@ export async function actualizarAliado(id: string, data: Partial<{
   tipo: TipoAliado
   zona: string
   direccion: string
-  pipeline_stage_id: string
+  pipeline_stage_id: string | null
   producto_principal_id: string | null
   producto_interes_id: string | null
   tiene_nevera: boolean

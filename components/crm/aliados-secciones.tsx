@@ -1,6 +1,9 @@
-import Link from 'next/link'
+'use client'
+
+import { useRef, useState } from 'react'
 import { StageBadge, TipoBadge } from './badge'
-import { MODELOS_NEGOCIO, type Aliado } from '@/lib/types'
+import { MODELOS_NEGOCIO, type Aliado, type PipelineStage, type Producto } from '@/lib/types'
+import AliadoForm from './aliado-form'
 
 export interface GrupoProducto {
   key: string
@@ -8,15 +11,20 @@ export interface GrupoProducto {
   aliados: Aliado[]
 }
 
-export default function AliadosSecciones({ activos, potenciales }: {
+type CamposEdicion = {
+  stages: PipelineStage[]
+  productos: Pick<Producto, 'id' | 'nombre' | 'presentacion' | 'activo'>[]
+}
+
+export default function AliadosSecciones({ activos, potenciales, ...campos }: {
   activos: Aliado[]; potenciales: GrupoProducto[]
-}) {
+} & CamposEdicion) {
   const totalPotenciales = potenciales.reduce((suma, grupo) => suma + grupo.aliados.length, 0)
   return (
     <div className="space-y-8">
       <section aria-labelledby="aliados-activos">
         <h2 id="aliados-activos" className="mb-3 text-xl font-bold">Activos <span className="text-sm font-semibold text-crm-muted">({activos.length})</span></h2>
-        {activos.length ? <Tarjetas aliados={activos} /> : <Vacio>No hay aliados activos con los filtros aplicados.</Vacio>}
+        {activos.length ? <Tarjetas aliados={activos} {...campos} /> : <Vacio>No hay aliados activos con los filtros aplicados.</Vacio>}
       </section>
 
       <section aria-labelledby="aliados-potenciales">
@@ -28,7 +36,7 @@ export default function AliadosSecciones({ activos, potenciales }: {
                 <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold">
                   {grupo.nombre} <span className="ml-1 text-crm-muted">({grupo.aliados.length})</span>
                 </summary>
-                <div className="border-t border-crm-line bg-crm-canvas p-3"><Tarjetas aliados={grupo.aliados} /></div>
+                <div className="border-t border-crm-line bg-crm-canvas p-3"><Tarjetas aliados={grupo.aliados} {...campos} /></div>
               </details>
             ))}
           </div>
@@ -38,12 +46,34 @@ export default function AliadosSecciones({ activos, potenciales }: {
   )
 }
 
-function Tarjetas({ aliados }: { aliados: Aliado[] }) {
-  return <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-    {aliados.map(aliado => (
-      <li key={aliado.id} className="min-w-0">
-        <Link href={`/crm/aliados/${aliado.id}`} className="crm-tarjeta">
-          <h3 className="break-words text-lg font-bold">{aliado.nombre}</h3>
+function Tarjetas({ aliados, ...campos }: CamposEdicion & { aliados: Aliado[] }) {
+  return <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    {aliados.map(aliado => <TarjetaAliado key={aliado.id} aliado={aliado} {...campos} />)}
+  </ul>
+}
+
+function TarjetaAliado({ aliado, stages, productos }: CamposEdicion & { aliado: Aliado }) {
+  const [editando, setEditando] = useState(false)
+  const [guardado, setGuardado] = useState(false)
+  const editar = useRef<HTMLButtonElement>(null)
+  const formulario = `editar-aliado-${aliado.id}`
+
+  function cerrar(confirmado: boolean) {
+    setGuardado(confirmado)
+    setEditando(false)
+    editar.current?.focus()
+  }
+
+  return (
+      <li className="min-w-0">
+        <article className="flex flex-col rounded-2xl border border-crm-line bg-crm-panel p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h3 className="min-w-0 break-words text-lg font-bold">{aliado.nombre}</h3>
+            <button ref={editar} type="button" className="crm-control" aria-expanded={editando}
+              aria-controls={editando ? formulario : undefined}
+              aria-label={`Editar ${aliado.nombre}`} aria-disabled={editando}
+              onClick={() => { if (!editando) { setGuardado(false); setEditando(true) } }}>Editar</button>
+          </div>
           <div className="my-3 flex flex-wrap gap-2">
             <TipoBadge tipo={aliado.tipo} />
             {aliado.pipeline_stage && <StageBadge nombre={aliado.pipeline_stage.nombre} color={aliado.pipeline_stage.color} />}
@@ -56,10 +86,13 @@ function Tarjetas({ aliados }: { aliados: Aliado[] }) {
             </div>
             {aliado.tiene_nevera && <div><dt className="text-crm-muted">Nevera</dt><dd className="font-semibold">Colocada</dd></div>}
           </dl>
-        </Link>
+          {guardado && <p role="status" className="mt-3 text-sm text-crm-accent">Cambios guardados.</p>}
+          {editando && <div id={formulario} className="mt-4 border-t border-crm-line pt-4">
+            <AliadoForm aliado={aliado} stages={stages} productos={productos} onGuardado={() => cerrar(true)} onCancelar={() => cerrar(false)} />
+          </div>}
+        </article>
       </li>
-    ))}
-  </ul>
+  )
 }
 
 function Vacio({ children }: { children: React.ReactNode }) {

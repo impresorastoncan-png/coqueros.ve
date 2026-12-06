@@ -26,7 +26,7 @@ export default async function AliadoDetailPage({ params }: { params: Promise<{ i
   ] = await Promise.all([
     supabase
       .from('aliados')
-      .select('*, pipeline_stage:pipeline_stages(id, nombre, color), producto_principal:productos(id, nombre, presentacion)')
+      .select('*, pipeline_stage:pipeline_stages(id, nombre, color), producto_principal:productos!producto_principal_id(id, nombre, presentacion)')
       .eq('id', id)
       .single(),
     supabase.from('pipeline_stages').select('*').order('orden'),
