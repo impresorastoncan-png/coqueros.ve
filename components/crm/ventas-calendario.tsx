@@ -6,6 +6,8 @@ import Link from 'next/link'
 import type { Venta, Producto } from '@/lib/types'
 import VentaFormModal from './venta-form-modal'
 import { deleteVenta } from '@/lib/actions/ventas'
+import { emitirNotaDesdeVenta } from '@/lib/actions/consignaciones'
+import { estadosPago } from '@/lib/consignaciones'
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
 const DIAS  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
@@ -175,9 +177,11 @@ export default function VentasCalendario({ anio, mes, ventas, productos, aliados
                   <div className="flex items-start justify-between mb-1">
                     <span className="text-sm font-semibold text-[#2a1a0e]">
                       {v.aliado?.nombre ?? <span className="text-[#a8815a] italic">Venta directa</span>}
+                      {v.estado_pago && v.estado_pago !== 'pagada' && <span className="ml-2 rounded bg-amber-100 px-2 py-1 text-xs text-amber-900">{estadosPago[v.estado_pago]}</span>}
                     </span>
                     <span className="text-sm font-bold text-[#4a7830]">${Number(v.monto_total ?? 0).toFixed(2)}</span>
                   </div>
+                  <AccesoNota ventaId={v.id} />
                   <div className="space-y-0.5">
                     {(v.items ?? []).map(it => (
                       <div key={it.id} className="text-xs text-[#a8815a] flex justify-between gap-2">
@@ -221,6 +225,34 @@ export default function VentasCalendario({ anio, mes, ventas, productos, aliados
       )}
     </div>
   )
+}
+
+function AccesoNota({ ventaId }: { ventaId: string }) {
+  const router = useRouter()
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState('')
+
+  async function abrir() {
+    setOcupado(true)
+    setError('')
+    try {
+      const resultado = await emitirNotaDesdeVenta(ventaId)
+      if (!resultado.id) throw new Error(resultado.error)
+      router.push(`/crm/notas/${resultado.id}`)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'No se pudo abrir la nota.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  return <div className="mb-2">
+    <button type="button" onClick={abrir} disabled={ocupado}
+      className="min-h-10 rounded border border-[#d8c6af] bg-white px-2 text-xs font-semibold text-[#6E3F22] disabled:opacity-50">
+      {ocupado ? 'Abriendo…' : '🧾 Nota de entrega'}
+    </button>
+    {error && <p role="alert" className="text-xs text-red-800">{error}</p>}
+  </div>
 }
 
 function Kpi({ label, value, color, big }: { label: string; value: string; color: string; big?: boolean }) {

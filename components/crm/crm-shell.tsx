@@ -19,9 +19,9 @@ export default function CrmShell({ children, userRol }: { children: React.ReactN
   }, [open])
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-[#FAF7F0] via-[#FAF7F0] to-[#F5F5DC]/50 font-sans">
+    <div className="flex min-h-screen print:block print:min-h-0 print:bg-none bg-gradient-to-br from-[#FAF7F0] via-[#FAF7F0] to-[#F5F5DC]/50 font-sans">
       {/* Topbar solo en móvil */}
-      <div className="lg:hidden fixed top-0 inset-x-0 z-30 flex items-center gap-3 h-14 px-4 bg-white border-b border-[#E8DFCE]">
+      <div className="print:hidden lg:hidden fixed top-0 inset-x-0 z-30 flex items-center gap-3 h-14 px-4 bg-white border-b border-[#E8DFCE]">
         <button
           onClick={() => setOpen(true)}
           aria-label="Abrir menú"
@@ -49,14 +49,14 @@ export default function CrmShell({ children, userRol }: { children: React.ReactN
       <div
         className={`
           fixed inset-y-0 left-0 z-50 transform transition-transform duration-200
-          lg:static lg:transform-none lg:translate-x-0
+          print:hidden lg:static lg:transform-none lg:translate-x-0
           ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
         <Sidebar onNavigate={() => setOpen(false)} userRol={userRol ?? null} />
       </div>
 
-      <main className="flex-1 overflow-auto pt-14 lg:pt-0">
+      <main className="flex-1 overflow-auto pt-14 lg:pt-0 print:overflow-visible print:pt-0">
         {children}
       </main>
     </div>

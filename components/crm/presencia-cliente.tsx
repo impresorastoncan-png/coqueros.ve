@@ -210,7 +210,7 @@ export default function PresenciaCliente({ puntos }: { puntos: PuntoPresencia[] 
 
       {puntos.length === 0 && (
         <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-6 text-center text-sm text-[#6E3F22]">
-          Todavía no hay aliados con presencia registrada (etapa "Nevera colocada" o "Activo") con coordenadas.
+          Todavía no hay aliados con presencia registrada (etapa &quot;Nevera colocada&quot; o &quot;Activo&quot;) con coordenadas.
           <Link href="/crm/aliados" className="text-[#6FB04A] hover:underline ml-2">Ir a aliados →</Link>
         </div>
       )}

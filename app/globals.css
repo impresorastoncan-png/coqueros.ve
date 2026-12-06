@@ -155,3 +155,19 @@ html, body {
     padding-top: 8px;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html:has(.nota-oficial), body:has(.nota-oficial) {
+    background: white;
+  }
+
+  .nota-oficial {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

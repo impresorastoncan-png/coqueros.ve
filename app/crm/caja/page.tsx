@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { obtenerSaldoCaja } from '@/lib/caja'
 import CajaCliente from '@/components/crm/caja-cliente'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,7 @@ export default async function CajaPage({
   const inicioMes = `${anio}-${String(mes).padStart(2, '0')}-01`
   const finMes    = nextMonthISO(anio, mes)
 
-  const [{ data: movimientosMes }, { data: totales }] = await Promise.all([
+  const [{ data: movimientosMes }, saldoTotal] = await Promise.all([
     supabase
       .from('caja_movimientos')
       .select('*')
@@ -29,16 +30,8 @@ export default async function CajaPage({
       .lt('fecha', finMes)
       .order('fecha', { ascending: false })
       .order('created_at', { ascending: false }),
-    // Saldo global histórico (todos los movimientos)
-    supabase
-      .from('caja_movimientos')
-      .select('tipo, monto'),
+    obtenerSaldoCaja(supabase),
   ])
-
-  const saldoTotal = (totales ?? []).reduce((s, m) => {
-    const monto = Number(m.monto ?? 0)
-    return s + (m.tipo === 'ingreso' ? monto : -monto)
-  }, 0)
 
   const ingresosMes = (movimientosMes ?? [])
     .filter(m => m.tipo === 'ingreso')

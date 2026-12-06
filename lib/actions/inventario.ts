@@ -233,11 +233,11 @@ export async function reducirStockAliado(input: {
     // Trae precio/costo del producto para autofill
     const { data: producto } = await supabase
       .from('productos')
-      .select('precio_final, precio_detal, precio_aliado, costo')
+      .select('precio_final, precio_detal, precio_aliado, precio_mayor, costo')
       .eq('id', input.productoId)
       .single()
 
-    const precio = input.precioUnit ?? producto?.precio_final ?? producto?.precio_detal ?? 0
+    const precio = input.precioUnit ?? producto?.precio_aliado ?? producto?.precio_mayor ?? producto?.precio_final ?? producto?.precio_detal ?? 0
     const costo = input.costoUnit ?? producto?.costo ?? 0
 
     const { data: venta, error: eVenta } = await supabase

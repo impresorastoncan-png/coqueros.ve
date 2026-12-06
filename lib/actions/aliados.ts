@@ -13,11 +13,15 @@ export async function crearAliado(data: {
   producto_principal_id?: string | null
   producto_interes_id?: string | null
   tiene_nevera: boolean
+  rif?: string | null
+  razon_social?: string | null
   notas: string
 }) {
   const supabase = await createClient()
   const { error } = await supabase.from('aliados').insert({
     ...data,
+    rif: data.rif?.trim() || null,
+    razon_social: data.razon_social?.trim() || null,
     producto_principal_id: data.producto_principal_id || null,
     producto_interes_id: data.producto_interes_id || null,
   })
@@ -35,11 +39,15 @@ export async function actualizarAliado(id: string, data: Partial<{
   producto_principal_id: string | null
   producto_interes_id: string | null
   tiene_nevera: boolean
+  rif?: string | null
+  razon_social?: string | null
   notas: string
   activo: boolean
 }>) {
   const supabase = await createClient()
   const payload = { ...data }
+  if ('rif' in payload) payload.rif = payload.rif?.trim() || null
+  if ('razon_social' in payload) payload.razon_social = payload.razon_social?.trim() || null
   if ('producto_principal_id' in payload) {
     payload.producto_principal_id = payload.producto_principal_id || null
   }

@@ -54,7 +54,7 @@ export default function VentaFormModal({ fecha, productos, aliados, onClose, onS
     const p = productos.find(x => x.id === productoId)
     if (!p) return
     // Precio por defecto: aliado si hay aliado seleccionado, sino final
-    const precio = aliadoId ? (p.precio_aliado ?? p.precio_final ?? 0) : (p.precio_final ?? 0)
+    const precio = aliadoId ? (p.precio_aliado ?? p.precio_mayor ?? p.precio_final ?? p.precio_detal ?? 0) : (p.precio_final ?? 0)
     actualizarLinea(idx, {
       producto_id: productoId,
       descripcion: `${p.nombre} ${p.presentacion}`,

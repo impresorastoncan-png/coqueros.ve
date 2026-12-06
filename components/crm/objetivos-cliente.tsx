@@ -8,6 +8,7 @@ import type { Objetivo, MetricaObjetivo, CategoriaObjetivo, PrioridadObjetivo } 
 const METRICAS: { value: MetricaObjetivo; label: string; formato: 'money' | 'count'; ventana: string }[] = [
   { value: 'ganancia_mensual',     label: 'Ganancia neta del mes',       formato: 'money', ventana: 'Mes en curso' },
   { value: 'ganancia_semanal',     label: 'Ganancia neta de la semana',  formato: 'money', ventana: 'Semana en curso' },
+  { value: 'saldo_caja',           label: 'Ahorros disponibles en Caja', formato: 'money', ventana: 'Saldo histórico de Caja' },
   { value: 'ganancia_acumulada',   label: 'Ganancia acumulada (ahorro)', formato: 'money', ventana: 'Desde la creación del objetivo' },
   { value: 'ventas_mensual',       label: 'Facturación del mes',         formato: 'money', ventana: 'Mes en curso' },
   { value: 'ventas_semanal',       label: 'Facturación de la semana',    formato: 'money', ventana: 'Semana en curso' },
@@ -74,16 +75,16 @@ export default function ObjetivosCliente({
 
       {/* Insights */}
       {(insights || insightsError) && (
-        <div className="bg-gradient-to-br from-[#a78bfa]/10 to-[#67c8f0]/10 border border-[#a78bfa]/30 rounded-lg p-5">
+        <div className="rounded-xl border border-[#d8c7e8] bg-[#fcf8ff] p-5 text-[#241630]">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bebas text-lg tracking-widest text-[#F5F5DC]">✨ ANÁLISIS DE IA</h3>
-            <button onClick={() => { setInsights(null); setInsightsError(null) }} className="text-[#C0D1C6] hover:text-white text-lg leading-none">×</button>
+            <h3 className="font-bebas text-lg tracking-widest text-[#482567]">✨ ANÁLISIS DE IA</h3>
+            <button onClick={() => { setInsights(null); setInsightsError(null) }} aria-label="Cerrar análisis" className="min-h-11 min-w-11 rounded text-2xl text-[#482567] hover:bg-[#eee4f7]">×</button>
           </div>
           {insightsError && (
-            <p className="text-[#ef4444] text-sm">Error: {insightsError}</p>
+            <p className="text-red-900 text-sm">Error: {insightsError}</p>
           )}
           {insights && (
-            <div className="text-[#F5F5DC] text-sm whitespace-pre-wrap leading-relaxed">
+            <div className="text-[#241630] text-base whitespace-pre-wrap leading-relaxed">
               {insights}
             </div>
           )}
@@ -243,8 +244,8 @@ function ObjetivoCard({ objetivo, valorActual }: { objetivo: Objetivo; valorActu
 
 const PLANTILLAS = [
   { titulo: '$1.000 de ganancia mensual', metrica: 'ganancia_mensual' as MetricaObjetivo, target: 1000, categoria: 'financiero' as CategoriaObjetivo, icono: '💰', color: '#6FB04A', prioridad: 'alta' as PrioridadObjetivo, descripcion: 'Ganancia neta del mes calendario (monto vendido menos costo).' },
-  { titulo: 'Comprar neverita adicional ($150)', metrica: 'ganancia_acumulada' as MetricaObjetivo, target: 150, categoria: 'operativo' as CategoriaObjetivo, icono: '❄️', color: '#006994', prioridad: 'alta' as PrioridadObjetivo, descripcion: 'Ahorro para colocar otra nevera. Cuenta desde la creación del objetivo.' },
-  { titulo: '10 alianzas activas', metrica: 'aliados_activos' as MetricaObjetivo, target: 10, categoria: 'comercial' as CategoriaObjetivo, icono: '🤝', color: '#FDC829', prioridad: 'alta' as PrioridadObjetivo, descripcion: 'Aliados con etapa "Activo" en el pipeline.' },
+  { titulo: 'Comprar neverita adicional ($150)', metrica: 'saldo_caja' as MetricaObjetivo, target: 150, categoria: 'operativo' as CategoriaObjetivo, icono: '❄️', color: '#006994', prioridad: 'alta' as PrioridadObjetivo, descripcion: 'Ahorros disponibles según el saldo histórico de Caja: ingresos menos egresos.' },
+  { titulo: '30 alianzas comerciales activas', metrica: 'aliados_activos' as MetricaObjetivo, target: 30, categoria: 'comercial' as CategoriaObjetivo, icono: '🤝', color: '#FDC829', prioridad: 'alta' as PrioridadObjetivo, descripcion: 'Aliados con etapa "Activo" en el pipeline.' },
   { titulo: '$150 de utilidad semanal', metrica: 'ganancia_semanal' as MetricaObjetivo, target: 150, categoria: 'personal' as CategoriaObjetivo, icono: '👤', color: '#a78bfa', prioridad: 'media' as PrioridadObjetivo, descripcion: 'Umbral para contratar primer empleado.' },
   { titulo: '3 neveras colocadas', metrica: 'neveras_colocadas' as MetricaObjetivo, target: 3, categoria: 'operativo' as CategoriaObjetivo, icono: '🧊', color: '#67c8f0', prioridad: 'media' as PrioridadObjetivo, descripcion: 'Neveras propias colocadas en aliados activos.' },
 ]

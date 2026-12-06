@@ -29,6 +29,8 @@ export default function AliadoForm({
     pipeline_stage_id: aliado?.pipeline_stage_id ?? (stages[0]?.id ?? ''),
     producto_principal_id: aliado?.producto_principal_id ?? '',
     producto_interes_id: aliado?.producto_interes_id ?? '',
+    rif: aliado?.rif ?? '',
+    razon_social: aliado?.razon_social ?? '',
     tiene_nevera: aliado?.tiene_nevera ?? false,
     notas: aliado?.notas ?? '',
     lat: aliado?.lat?.toString() ?? '',
@@ -70,6 +72,14 @@ export default function AliadoForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1 text-xs font-semibold text-[#C0D1C6]">RIF
+          <input value={form.rif} onChange={e => set('rif', e.target.value)} placeholder="J-12345678-9" className="w-full rounded border border-[#6E3F22] bg-[#1a1007] px-3 py-2 text-sm text-[#F5F5DC]" />
+        </label>
+        <label className="grid gap-1 text-xs font-semibold text-[#C0D1C6]">Razón social
+          <input value={form.razon_social} onChange={e => set('razon_social', e.target.value)} className="w-full rounded border border-[#6E3F22] bg-[#1a1007] px-3 py-2 text-sm text-[#F5F5DC]" />
+        </label>
+      </div>
       {/* Nombre */}
       <div>
         <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">Nombre del local *</label>

@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { obtenerSaldoCaja } from '@/lib/caja'
 import type { CategoriaObjetivo, MetricaObjetivo, PrioridadObjetivo, EstadoObjetivo } from '@/lib/types'
 
 export interface ProgresoObjetivo {
@@ -34,6 +35,7 @@ export async function computarProgresoTodas(objetivos: {
 
   const necesita = new Set(objetivos.map(o => o.metrica))
   const result: Record<string, number> = {}
+  const saldoCaja = necesita.has('saldo_caja') ? await obtenerSaldoCaja(supabase) : 0
 
   // Ventas del mes: solo bruto (para métricas ventas_mensual, unidades_vendidas_mes)
   const ventasMes = necesita.has('ventas_mensual') || necesita.has('unidades_vendidas_mes')
@@ -115,6 +117,7 @@ export async function computarProgresoTodas(objetivos: {
       case 'aliados_activos':    result[obj.id] = aliadosActivos; break
       case 'neveras_colocadas':  result[obj.id] = conNevera; break
       case 'unidades_vendidas_mes': result[obj.id] = ventasMes.length; break
+      case 'saldo_caja':         result[obj.id] = saldoCaja; break
       case 'ganancia_acumulada': result[obj.id] = (gananciaAcumuladaDesde[obj.id] ?? 0) + Number(obj.valor_inicial ?? 0); break
       default: result[obj.id] = 0
     }

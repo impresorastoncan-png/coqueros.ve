@@ -14,6 +14,7 @@ const navItems: NavItem[] = [
   { href: '/crm/motorizado', label: 'Motorizado', icon: '🏍️' },
   { href: '/crm/presencia',  label: 'Presencia',  icon: '🌎' },
   { href: '/crm/ventas',     label: 'Ventas',     icon: '💵' },
+  { href: '/crm/consignaciones', label: 'Consignación', icon: '🧾' },
   { href: '/crm/caja',       label: 'Caja',       icon: '💰', soloAdmin: true },
   { href: '/crm/inventario', label: 'Inventario', icon: '📦', soloAdmin: true },
   { href: '/crm/objetivos',  label: 'Objetivos',  icon: '🎯' },

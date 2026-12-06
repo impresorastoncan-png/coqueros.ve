@@ -134,6 +134,8 @@ export interface ProductoNota {
 }
 
 export interface Aliado {
+  rif: string | null
+  razon_social: string | null
   id: string
   nombre: string
   tipo: TipoAliado
@@ -195,6 +197,8 @@ export type MetodoPago =
   | 'otro'
 
 export interface Venta {
+  estado_pago: EstadoPagoVenta
+  monto_pagado: number | null
   id: string
   fecha: string
   aliado_id: string | null
@@ -207,6 +211,63 @@ export interface Venta {
   updated_at: string
   aliado?: { id: string; nombre: string } | null
   items?: VentaItem[]
+}
+
+export type EstadoPagoVenta = 'pendiente' | 'parcial' | 'pagada'
+export type TipoNotaEntrega = 'consignacion' | 'liquidacion' | 'venta-directa'
+
+export interface NotaEntrega {
+  id: string
+  numero: number
+  tipo: TipoNotaEntrega
+  estado: 'borrador' | 'emitida' | 'anulada'
+  fecha: string
+  aliado_id: string | null
+  venta_id: string | null
+  cliente_nombre: string
+  cliente_rif: string | null
+  cliente_direccion: string | null
+  cliente_telefono: string | null
+  cliente_correo: string | null
+  subtotal: number
+  total: number
+  notas: string | null
+  recibido_por: string | null
+  recibido_ci: string | null
+  firma_data_url: string | null
+  firmado_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface NotaEntregaItem {
+  id: string
+  nota_entrega_id: string
+  producto_id: string | null
+  descripcion: string
+  cantidad: number
+  precio_unit: number
+  subtotal: number
+  stock_anterior: number | null
+  conteo_actual: number | null
+  merma: number | null
+  reposicion: number | null
+  created_at: string
+}
+
+export interface Cobro {
+  id: string
+  aliado_id: string | null
+  pedido_id: string | null
+  venta_id: string | null
+  nota_entrega_id: string | null
+  monto: number | null
+  metodo: MetodoPago | null
+  referencia: string | null
+  estado: string | null
+  fecha: string
+  solicitud_id: string | null
+  created_at: string
 }
 
 export interface VentaItem {
@@ -228,6 +289,7 @@ export type MetricaObjetivo =
   | 'ganancia_mensual'
   | 'ganancia_semanal'
   | 'ganancia_acumulada'
+  | 'saldo_caja'
   | 'ventas_mensual'
   | 'ventas_semanal'
   | 'aliados_activos'

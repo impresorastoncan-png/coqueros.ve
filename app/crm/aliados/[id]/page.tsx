@@ -20,6 +20,8 @@ export default async function AliadoDetailPage({ params }: { params: Promise<{ i
     { data: productos },
     { data: contactos },
     { data: interacciones },
+    { data: stock },
+    { data: productosNevera },
   ] = await Promise.all([
     supabase
       .from('aliados')
@@ -30,6 +32,8 @@ export default async function AliadoDetailPage({ params }: { params: Promise<{ i
     supabase.from('productos').select('*').eq('activo', true).order('nombre').order('presentacion'),
     supabase.from('contactos').select('*').eq('aliado_id', id).order('es_principal', { ascending: false }),
     supabase.from('interacciones').select('*').eq('aliado_id', id).order('fecha', { ascending: false }),
+    supabase.from('stock_aliado').select('producto_id,cantidad').eq('aliado_id', id).gt('cantidad', 0).order('producto_id'),
+    supabase.from('productos').select('id,nombre,presentacion').eq('activo', false),
   ])
 
   if (!aliado) notFound()
@@ -111,6 +115,18 @@ export default async function AliadoDetailPage({ params }: { params: Promise<{ i
 
         {/* Columna derecha: contactos + interacciones */}
         <div className="xl:col-span-3 space-y-5">
+          <section className="card-glass rounded-xl p-4 text-[#6E3F22]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bebas text-lg tracking-wide">Nevera del aliado</h2>
+              <Link href={`/crm/consignaciones?aliado=${id}`} className="py-2 text-sm font-semibold underline">Ver consignación</Link>
+            </div>
+            {stock?.length ? <ul className="mt-2 space-y-1 text-sm">
+              {stock.map(fila => {
+                const producto = productos?.find(p => p.id === fila.producto_id) ?? productosNevera?.find(p => p.id === fila.producto_id)
+                return <li key={fila.producto_id}>{producto ? `${producto.nombre} · ${producto.presentacion}` : 'Producto'} — {fila.cantidad} uds.</li>
+              })}
+            </ul> : <p className="text-sm">{stock ? 'Sin unidades en nevera.' : 'No se pudo consultar el stock.'}</p>}
+          </section>
           <ContactosPanel aliadoId={id} contactos={contactos ?? []} />
           <InteraccionesPanel aliadoId={id} interacciones={interacciones ?? []} />
         </div>
