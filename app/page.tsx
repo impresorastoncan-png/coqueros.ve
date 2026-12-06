@@ -119,6 +119,15 @@ export default function LandingPage() {
               </figure>
             </div>
           </div>
+          <figure className={`${styles.contenedor} ${styles.barrilesComparacion}`}>
+            <figcaption>
+              <h3>Antes y después en una cafetería</h3>
+              <a href="/productos/barril-antes-despues.webp" target="_blank" rel="noopener noreferrer">Ampliar imagen ↗</a>
+            </figcaption>
+            <Image src="/productos/barril-antes-despues.webp"
+              alt="Comparación ilustrativa de una cafetería antes y después de colocar un Barril Coquero multicolor junto al mostrador"
+              width={1500} height={1000} sizes="(max-width: 720px) calc(100vw - 2rem), (max-width: 1100px) calc(100vw - 3rem), 960px" />
+          </figure>
         </section>
 
         <section id="alianzas" className={styles.alianzas}>

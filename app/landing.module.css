@@ -179,6 +179,11 @@
 .barrilesModelos figure > div { aspect-ratio: .82; position: relative; }
 .barrilesModelos img { object-fit: contain; mix-blend-mode: multiply; padding: .55rem; }
 .barrilesModelos figcaption { padding: .55rem .65rem .9rem; text-align: center; font-size: .85rem; font-weight: 800; }
+.barrilesComparacion { max-width: 960px; margin-top: clamp(2.5rem, 6vw, 5rem); }
+.barrilesComparacion figcaption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: .8rem; }
+.barrilesComparacion h3 { font-size: clamp(1.2rem, 2.5vw, 1.75rem); font-weight: 800; }
+.barrilesComparacion a { font-size: .88rem; font-weight: 750; text-decoration: underline; text-underline-offset: .22em; }
+.barrilesComparacion img { width: 100%; height: auto; border-radius: 1.3rem; }
 .alianzas { background: var(--bosque); color: var(--crema); padding: clamp(3rem, 7vw, 6.5rem) 0; }
 .contacto { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.75rem, 6vw, 5rem); align-items: start; }
 .contacto p { margin: 1rem 0 1.4rem; }
