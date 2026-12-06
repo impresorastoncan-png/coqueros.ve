@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useTransition } from 'react'
+import { actualizarAliado } from '@/lib/actions/aliados'
 import { StageBadge, TipoBadge } from './badge'
 import { MODELOS_NEGOCIO, type Aliado, type PipelineStage, type Producto } from '@/lib/types'
 import AliadoForm from './aliado-form'
@@ -55,6 +56,8 @@ function Tarjetas({ aliados, ...campos }: CamposEdicion & { aliados: Aliado[] })
 function TarjetaAliado({ aliado, stages, productos }: CamposEdicion & { aliado: Aliado }) {
   const [editando, setEditando] = useState(false)
   const [guardado, setGuardado] = useState(false)
+  const [eliminando, iniciarEliminacion] = useTransition()
+  const [errorEliminar, setErrorEliminar] = useState('')
   const editar = useRef<HTMLButtonElement>(null)
   const formulario = `editar-aliado-${aliado.id}`
 
@@ -64,15 +67,34 @@ function TarjetaAliado({ aliado, stages, productos }: CamposEdicion & { aliado: 
     editar.current?.focus()
   }
 
+  function eliminar() {
+    if (!window.confirm(`¿Eliminar a ${aliado.nombre} de la lista? Se conservarán sus registros históricos.`)) return
+    setErrorEliminar('')
+    setGuardado(false)
+    iniciarEliminacion(async () => {
+      try {
+        await actualizarAliado(aliado.id, { activo: false })
+      } catch {
+        setErrorEliminar('No se pudo eliminar el aliado. Intenta de nuevo.')
+      }
+    })
+  }
+
   return (
       <li className="min-w-0">
         <article className="flex flex-col rounded-2xl border border-crm-line bg-crm-panel p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="min-w-0 break-words text-lg font-bold">{aliado.nombre}</h3>
-            <button ref={editar} type="button" className="crm-control" aria-expanded={editando}
-              aria-controls={editando ? formulario : undefined}
-              aria-label={`Editar ${aliado.nombre}`} aria-disabled={editando}
-              onClick={() => { if (!editando) { setGuardado(false); setEditando(true) } }}>Editar</button>
+            <div className="flex flex-wrap gap-2">
+              <button ref={editar} type="button" className="crm-control" aria-expanded={editando}
+                aria-controls={editando ? formulario : undefined}
+                aria-label={`Editar ${aliado.nombre}`} aria-disabled={editando} disabled={eliminando}
+                onClick={() => { if (!editando) { setGuardado(false); setErrorEliminar(''); setEditando(true) } }}>Editar</button>
+              {!editando && <button type="button" className="crm-control text-crm-danger disabled:opacity-60"
+                aria-label={`Eliminar ${aliado.nombre}`} disabled={eliminando} onClick={eliminar}>
+                {eliminando ? 'Eliminando…' : 'Eliminar'}
+              </button>}
+            </div>
           </div>
           <div className="my-3 flex flex-wrap gap-2">
             <TipoBadge tipo={aliado.tipo} />
@@ -87,6 +109,7 @@ function TarjetaAliado({ aliado, stages, productos }: CamposEdicion & { aliado: 
             {aliado.tiene_nevera && <div><dt className="text-crm-muted">Nevera</dt><dd className="font-semibold">Colocada</dd></div>}
           </dl>
           {guardado && <p role="status" className="mt-3 text-sm text-crm-accent">Cambios guardados.</p>}
+          {errorEliminar && <p role="alert" className="mt-3 text-sm text-crm-danger">{errorEliminar}</p>}
           {editando && <div id={formulario} className="mt-4 border-t border-crm-line pt-4">
             <AliadoForm aliado={aliado} stages={stages} productos={productos} onGuardado={() => cerrar(true)} onCancelar={() => cerrar(false)} />
           </div>}
