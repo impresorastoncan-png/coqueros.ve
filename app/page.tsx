@@ -4,11 +4,12 @@ import styles from './landing.module.css'
 
 export const metadata = {
   title: 'Coqueros | Urbanizar la frescura del coco',
-  description: 'Agua de coco embotellada y cocos frescos para cafés, gimnasios, restaurantes y otros negocios de Caracas.',
+  description: 'Agua de coco embotellada, cocos frescos y Barriles Coqueros de exhibición para negocios de Caracas.',
 }
 
 const correo = 'coqueros.ve@gmail.com'
 const whatsapp = 'https://wa.me/584123966330?text=' + encodeURIComponent('Hola, Coqueros. Quiero llevar sus productos a mi negocio.')
+const whatsappBarriles = 'https://wa.me/584123966330?text=' + encodeURIComponent('Hola, Coqueros. Quiero conocer las opciones de Barriles Coqueros para mi negocio.')
 const tipos = ['Cafeterías', 'Gimnasios', 'Restaurantes', 'Tiendas gourmet', 'Hoteles', 'Eventos']
 const productos = [
   { nombre: 'Agua de coco', formato: '500 ml', foto: '/productos/agua-500.webp', descripcion: 'Para llevar o servir fría, lista para tu vitrina.', color: 'verde' },
@@ -29,6 +30,7 @@ export default function LandingPage() {
           </a>
           <div className={styles.navLinks}>
             <a href="#productos">Productos</a>
+            <a href="#barriles" className={styles.navBarriles}>Barriles</a>
             <a href="#alianzas" className={styles.navCta}>Para negocios ↗</a>
           </div>
         </nav>
@@ -98,12 +100,33 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section id="barriles" className={styles.barriles} aria-labelledby="titulo-barriles">
+          <div className={`${styles.contenedor} ${styles.barrilesGrid}`}>
+            <div className={styles.barrilesTexto}>
+              <h2 id="titulo-barriles">Barriles Coqueros</h2>
+              <p className={styles.barrilesGancho}>Dale al coco un lugar propio.</p>
+              <p>Convierte un rincón de tu café, tienda o evento en un punto de exhibición. Pon el agua de coco y los cocos frescos a la vista, con los colores de Coqueros.</p>
+              <a className={styles.boton} href={whatsappBarriles} target="_blank" rel="noopener noreferrer">Consultar por los barriles ↗</a>
+            </div>
+            <div className={styles.barrilesModelos}>
+              <figure className={styles.barrilCoquito}>
+                <div><Image src="/productos/barril-coquito.webp" alt="Barril Coquero multicolor con Coquito, sobre una base de madera" fill sizes="(max-width: 720px) 44vw, 300px" /></div>
+                <figcaption>Diseño Coquito</figcaption>
+              </figure>
+              <figure className={styles.barrilMarca}>
+                <div><Image src="/productos/barril-coqueros.webp" alt="Barril blanco y verde con el nombre Coqueros, sobre una base de madera" fill sizes="(max-width: 720px) 44vw, 300px" /></div>
+                <figcaption>Diseño Coqueros</figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
         <section id="alianzas" className={styles.alianzas}>
           <div className={styles.contenedor}>
             <div className={styles.contacto}>
               <div>
                 <h2>Lleva Coqueros a tu negocio.</h2>
-                <p>Cuéntanos dónde estás y qué formato te interesa. Conversamos sobre pedidos, reposición y opciones de consignación en Caracas.</p>
+                <p>Cuéntanos dónde estás y qué formato te interesa. Conversamos sobre pedidos, barriles de exhibición y opciones de consignación en Caracas.</p>
                 <a className={styles.boton} href={whatsapp} target="_blank" rel="noopener noreferrer">Conversar por WhatsApp ↗</a>
               </div>
               <form action={`https://formsubmit.co/${correo}`} method="POST" className={styles.formulario}>
