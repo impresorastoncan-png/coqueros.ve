@@ -2,7 +2,7 @@
 
 import { useRef, useTransition } from 'react'
 import * as XLSX from 'xlsx'
-import type { Aliado } from '@/lib/types'
+import { MODELOS_NEGOCIO, type Aliado } from '@/lib/types'
 
 const ZONAS_MAP: Record<string, string> = {
   'chacao': 'Chacao', 'altamira': 'Altamira', 'la castellana': 'La Castellana',
@@ -23,6 +23,7 @@ export function ExportButton({ aliados }: { aliados: Aliado[] }) {
       'Dirección': a.direccion ?? '',
       'Etapa': a.pipeline_stage?.nombre ?? '',
       'Nevera': a.tiene_nevera ? 'Sí' : 'No',
+      'Modelo de negocio': a.modelo_negocio ? MODELOS_NEGOCIO[a.modelo_negocio] : '',
       'Notas': a.notas ?? '',
       'Creado': new Date(a.created_at).toLocaleDateString('es-VE'),
     }))
@@ -35,7 +36,7 @@ export function ExportButton({ aliados }: { aliados: Aliado[] }) {
   return (
     <button
       onClick={handleExport}
-      className="flex items-center gap-2 text-xs font-semibold text-[#C0D1C6] border border-[#6E3F22]/60 hover:border-[#6FB04A]/60 hover:text-[#6FB04A] px-3 py-2 rounded transition-colors"
+      className="flex items-center gap-2 text-xs font-semibold text-crm-muted border border-crm-line hover:border-crm-accent/60 hover:text-crm-accent px-3 py-2 rounded transition-colors"
     >
       ⬇ Exportar Excel
     </button>
@@ -73,7 +74,10 @@ export function ImportButton({ stages, onImport }: {
         const neveraRaw = normalizar(row['Nevera'] ?? row['nevera'] ?? '').toLowerCase()
         const tiene_nevera = neveraRaw === 'sí' || neveraRaw === 'si' || neveraRaw === 'true' || neveraRaw === '1'
         const pipeline_stage_id = defaultStageId
-        return { nombre, tipo, zona, direccion, notas, tiene_nevera, pipeline_stage_id }
+        const modelo = normalizar(row['Modelo de negocio'] ?? row['modelo de negocio'] ?? row['modelo_negocio'])
+          .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        const modelo_negocio = modelo === 'pago' || modelo === 'consignacion' ? modelo : undefined
+        return { nombre, tipo, zona, direccion, notas, tiene_nevera, pipeline_stage_id, ...(modelo_negocio && { modelo_negocio }) }
       }).filter(r => r.nombre)
 
       if (parsed.length === 0) { alert('No se encontraron filas válidas. Asegúrate de tener columna "Nombre".'); return }
@@ -94,7 +98,7 @@ export function ImportButton({ stages, onImport }: {
       <button
         onClick={() => fileRef.current?.click()}
         disabled={pending}
-        className="flex items-center gap-2 text-xs font-semibold text-[#C0D1C6] border border-[#6E3F22]/60 hover:border-[#FDC829]/60 hover:text-[#FDC829] px-3 py-2 rounded transition-colors disabled:opacity-60"
+        className="flex items-center gap-2 text-xs font-semibold text-crm-muted border border-crm-line hover:border-crm-warning/60 hover:text-crm-warning px-3 py-2 rounded transition-colors disabled:opacity-60"
       >
         {pending ? '⏳ Importando...' : '⬆ Importar Excel'}
       </button>

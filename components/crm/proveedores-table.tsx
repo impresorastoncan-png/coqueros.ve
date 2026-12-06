@@ -26,48 +26,48 @@ export default function ProveedoresTable({ proveedores }: { proveedores: Proveed
       <div className="mb-4 flex justify-end">
         <button
           onClick={() => { setShowNew(v => !v); setEditing(null) }}
-          className="bg-[#6FB04A] hover:bg-[#5d9a3d] text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors"
+          className="bg-crm-action hover:bg-crm-action-hover text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors"
         >
           {showNew ? 'Cancelar' : '+ Nuevo proveedor'}
         </button>
       </div>
 
       {showNew && (
-        <div className="mb-4 bg-[#2a1a0e] border border-[#6FB04A]/40 rounded-lg p-4">
+        <div className="mb-4 bg-crm-panel border border-crm-accent/40 rounded-lg p-4">
           <ProveedorForm onSubmit={handleSubmit} pending={pending} />
         </div>
       )}
 
-      <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg overflow-hidden">
+      <div className="bg-crm-panel border border-crm-line rounded-lg overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#6E3F22]/40 bg-[#1a1007]/50">
-              <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Nombre</th>
-              <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Contacto</th>
-              <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Teléfono</th>
-              <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Email</th>
+            <tr className="border-b border-crm-line bg-crm-soft">
+              <th className="text-left px-4 py-2 text-[10px] font-bold text-crm-muted uppercase tracking-widest">Nombre</th>
+              <th className="text-left px-4 py-2 text-[10px] font-bold text-crm-muted uppercase tracking-widest">Contacto</th>
+              <th className="text-left px-4 py-2 text-[10px] font-bold text-crm-muted uppercase tracking-widest">Teléfono</th>
+              <th className="text-left px-4 py-2 text-[10px] font-bold text-crm-muted uppercase tracking-widest">Email</th>
               <th className="px-4 py-2"></th>
             </tr>
           </thead>
           <tbody>
             {proveedores.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-[#6E3F22] italic">Sin proveedores registrados aún.</td></tr>
+              <tr><td colSpan={5} className="px-4 py-8 text-center text-crm-muted italic">Sin proveedores registrados aún.</td></tr>
             )}
             {proveedores.map(p => (
               editing === p.id ? (
                 <tr key={p.id}>
-                  <td colSpan={5} className="p-4 bg-[#1a1007]">
+                  <td colSpan={5} className="p-4 bg-crm-soft">
                     <ProveedorForm proveedor={p} onSubmit={handleSubmit} pending={pending} onCancel={() => setEditing(null)} />
                   </td>
                 </tr>
               ) : (
-                <tr key={p.id} className="border-b border-[#6E3F22]/20 hover:bg-[#6FB04A]/5">
-                  <td className="px-4 py-2.5 font-semibold text-[#F5F5DC]">{p.nombre}</td>
-                  <td className="px-4 py-2.5 text-[#C0D1C6]">{p.contacto ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-[#C0D1C6]">{p.telefono ?? '—'}</td>
-                  <td className="px-4 py-2.5 text-[#C0D1C6]">{p.email ?? '—'}</td>
+                <tr key={p.id} className="border-b border-crm-line hover:bg-crm-accent/5">
+                  <td className="px-4 py-2.5 font-semibold text-crm-ink">{p.nombre}</td>
+                  <td className="px-4 py-2.5 text-crm-muted">{p.contacto ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-crm-muted">{p.telefono ?? '—'}</td>
+                  <td className="px-4 py-2.5 text-crm-muted">{p.email ?? '—'}</td>
                   <td className="px-4 py-2.5 text-right">
-                    <button onClick={() => setEditing(p.id)} className="text-xs text-[#6FB04A] hover:underline">Editar</button>
+                    <button onClick={() => setEditing(p.id)} className="text-xs text-crm-accent hover:underline">Editar</button>
                   </td>
                 </tr>
               )
@@ -91,20 +91,20 @@ function ProveedorForm({
     <form onSubmit={onSubmit} className="space-y-3">
       {proveedor && <input type="hidden" name="id" value={proveedor.id} />}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input name="nombre" defaultValue={proveedor?.nombre} required placeholder="Nombre / Empresa" className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
-        <input name="contacto" defaultValue={proveedor?.contacto ?? ''} placeholder="Persona de contacto" className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
+        <input name="nombre" defaultValue={proveedor?.nombre} required placeholder="Nombre / Empresa" className="bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
+        <input name="contacto" defaultValue={proveedor?.contacto ?? ''} placeholder="Persona de contacto" className="bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input name="telefono" defaultValue={proveedor?.telefono ?? ''} placeholder="Teléfono / WhatsApp" className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
-        <input name="email" type="email" defaultValue={proveedor?.email ?? ''} placeholder="Email" className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
+        <input name="telefono" defaultValue={proveedor?.telefono ?? ''} placeholder="Teléfono / WhatsApp" className="bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
+        <input name="email" type="email" defaultValue={proveedor?.email ?? ''} placeholder="Email" className="bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
       </div>
-      <input name="direccion" defaultValue={proveedor?.direccion ?? ''} placeholder="Dirección" className="w-full bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
-      <textarea name="notas" defaultValue={proveedor?.notas ?? ''} rows={2} placeholder="Notas" className="w-full bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
+      <input name="direccion" defaultValue={proveedor?.direccion ?? ''} placeholder="Dirección" className="w-full bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
+      <textarea name="notas" defaultValue={proveedor?.notas ?? ''} rows={2} placeholder="Notas" className="w-full bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className="bg-[#6FB04A] hover:bg-[#5d9a3d] text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded disabled:opacity-60">
+        <button type="submit" disabled={pending} className="bg-crm-action hover:bg-crm-action-hover text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded disabled:opacity-60">
           {pending ? 'Guardando...' : 'Guardar'}
         </button>
-        {onCancel && <button type="button" onClick={onCancel} className="text-xs text-[#C0D1C6] px-4 py-2">Cancelar</button>}
+        {onCancel && <button type="button" onClick={onCancel} className="text-xs text-crm-muted px-4 py-2">Cancelar</button>}
       </div>
     </form>
   )

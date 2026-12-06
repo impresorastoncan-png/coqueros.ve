@@ -51,8 +51,8 @@ export default async function InventarioPage() {
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-6">
-        <h1 className="font-bebas text-3xl tracking-widest text-[#F5F5DC]">INVENTARIO</h1>
-        <p className="text-[#C0D1C6] text-sm mt-0.5">Materia prima, producto terminado y stock en aliados.</p>
+        <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">INVENTARIO</h1>
+        <p className="text-crm-muted text-sm mt-0.5">Materia prima, producto terminado y stock en aliados.</p>
       </div>
 
       <InventarioCliente

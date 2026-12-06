@@ -17,8 +17,8 @@ export default async function PipelinePage() {
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-6">
-        <h1 className="font-bebas text-3xl tracking-widest text-[#F5F5DC]">PIPELINE</h1>
-        <p className="text-[#C0D1C6] text-sm mt-0.5">Arrastra los aliados entre etapas para actualizar su estado.</p>
+        <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">PIPELINE</h1>
+        <p className="text-crm-muted text-sm mt-0.5">Arrastra los aliados entre etapas para actualizar su estado.</p>
       </div>
       <KanbanBoard initialAliados={(aliados ?? []) as never} stages={stages ?? []} />
     </div>

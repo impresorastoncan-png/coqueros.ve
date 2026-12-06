@@ -70,16 +70,16 @@ export default function ConsignacionesCliente({ aliados, productos, stock, bodeg
   ]
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 text-[#442917] sm:p-7">
-      <h1 className="font-bebas text-4xl tracking-wide text-[#6E3F22]">Consignación</h1>
+    <div className="mx-auto max-w-7xl space-y-6 p-4 text-crm-ink sm:p-7">
+      <h1 className="font-bebas text-4xl tracking-wide text-crm-muted">Consignación</h1>
       <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {indicadores.map(([titulo, valor, detalle]) => <div key={titulo} className={tarjeta}>
           <dt className="text-sm font-semibold">{titulo}</dt>
-          <dd className="mt-1 text-2xl font-bold text-[#2d6427]">{valor}</dd>
+          <dd className="mt-1 text-2xl font-bold text-crm-accent">{valor}</dd>
           {detalle && <dd className="text-xs">{detalle}</dd>}
         </div>)}
       </dl>
-      <nav aria-label="Vistas de consignación" className="flex flex-wrap gap-2 border-b border-[#ddcbb5] pb-3">
+      <nav aria-label="Vistas de consignación" className="flex flex-wrap gap-2 border-b border-crm-line pb-3">
         {pestanas.map(p => <button key={p} type="button" aria-pressed={pestana === p} onClick={() => setPestana(p)}
           className={pestana === p ? boton : secundario}>{p}</button>)}
       </nav>
@@ -102,7 +102,7 @@ export default function ConsignacionesCliente({ aliados, productos, stock, bodeg
               <h2 className="text-lg font-bold">{a.nombre}</h2>
               {a.zona && <p className="text-sm">{a.zona}</p>}
               <p className="mt-2 text-sm">Última reposición o corte {ultimaFecha ? fechaDocumento(ultimaFecha) : 'sin registro'}</p>
-              <ul className="my-3 divide-y divide-[#e9dbca]">
+              <ul className="my-3 divide-y divide-crm-line">
                 {filas.map(f => {
                   const producto = catalogo.get(f.producto_id)
                   return <li key={f.id} className="flex justify-between gap-3 py-2 text-sm">
@@ -173,7 +173,7 @@ export default function ConsignacionesCliente({ aliados, productos, stock, bodeg
               <span><strong>#{numeroNota(n.numero)} · {n.cliente_nombre}</strong>
                 <span className="block text-sm">{tiposNota[n.tipo]} · {fechaDocumento(n.fecha)}{n.estado === 'anulada' ? ' · Anulada' : ''}{n.venta && ` · ${estadosPago[n.venta.estado_pago]}`}</span>
               </span>
-              <strong className="text-[#2d6427]">{dinero(n.total)}</strong>
+              <strong className="text-crm-accent">{dinero(n.total)}</strong>
             </Link>
           </li>)}
         </ul>

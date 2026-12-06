@@ -133,7 +133,11 @@ export interface ProductoNota {
   created_at: string
 }
 
+export const MODELOS_NEGOCIO = { consignacion: 'Consignación', pago: 'Pago' } as const
+export type ModeloNegocio = keyof typeof MODELOS_NEGOCIO
+
 export interface Aliado {
+  modelo_negocio: ModeloNegocio | null
   rif: string | null
   razon_social: string | null
   id: string

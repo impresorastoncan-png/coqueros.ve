@@ -2,10 +2,11 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import type { TipoAliado, TipoInteraccion } from '@/lib/types'
+import type { ModeloNegocio, TipoAliado, TipoInteraccion } from '@/lib/types'
 
 export async function crearAliado(data: {
   nombre: string
+  modelo_negocio?: ModeloNegocio | null
   tipo: TipoAliado
   zona: string
   direccion: string
@@ -32,6 +33,7 @@ export async function crearAliado(data: {
 
 export async function actualizarAliado(id: string, data: Partial<{
   nombre: string
+  modelo_negocio: ModeloNegocio | null
   tipo: TipoAliado
   zona: string
   direccion: string

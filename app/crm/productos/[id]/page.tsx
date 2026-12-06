@@ -33,37 +33,37 @@ export default async function ProductoDetailPage({ params }: { params: Promise<{
 
   return (
     <div className="p-6 lg:p-8">
-      <div className="flex items-center gap-2 text-xs text-[#6E3F22] mb-5">
-        <Link href="/crm/productos" className="hover:text-[#C0D1C6] transition-colors">Productos</Link>
+      <div className="flex items-center gap-2 text-xs text-crm-muted mb-5">
+        <Link href="/crm/productos" className="hover:text-crm-muted transition-colors">Productos</Link>
         <span>/</span>
-        <span className="text-[#C0D1C6]">{producto.nombre} · {producto.presentacion}</span>
+        <span className="text-crm-muted">{producto.nombre} · {producto.presentacion}</span>
       </div>
 
       <div className="mb-6 flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-bebas text-3xl tracking-widest text-[#F5F5DC]">
-            {producto.nombre.toUpperCase()} <span className="text-[#FDC829]">· {producto.presentacion}</span>
+          <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">
+            {producto.nombre.toUpperCase()} <span className="text-crm-warning">· {producto.presentacion}</span>
           </h1>
-          {producto.descripcion && <p className="text-[#C0D1C6] text-sm mt-1 max-w-2xl">{producto.descripcion}</p>}
+          {producto.descripcion && <p className="text-crm-muted text-sm mt-1 max-w-2xl">{producto.descripcion}</p>}
         </div>
-        <Link href="/crm/productos" className="text-xs text-[#C0D1C6] hover:text-white border border-[#6E3F22]/40 px-3 py-1.5 rounded">
+        <Link href="/crm/productos" className="text-xs text-crm-muted hover:text-crm-ink border border-crm-line px-3 py-1.5 rounded">
           ← Volver
         </Link>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         <div className="xl:col-span-2 space-y-6">
-          <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-5">
-            <h2 className="font-bebas text-lg tracking-widest text-[#F5F5DC] mb-4">DATOS Y PRECIOS</h2>
+          <div className="bg-crm-panel border border-crm-line rounded-lg p-5">
+            <h2 className="font-bebas text-lg tracking-widest text-crm-ink mb-4">DATOS Y PRECIOS</h2>
             <ProductoForm producto={producto} />
           </div>
         </div>
 
         <div className="xl:col-span-3 space-y-6">
-          <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-5">
+          <div className="bg-crm-panel border border-crm-line rounded-lg p-5">
             <RecetaPanel productoId={id} receta={receta ?? []} ingredientes={ingredientes ?? []} />
           </div>
-          <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-5">
+          <div className="bg-crm-panel border border-crm-line rounded-lg p-5">
             <BitacoraPanel productoId={id} notas={notas ?? []} />
           </div>
         </div>

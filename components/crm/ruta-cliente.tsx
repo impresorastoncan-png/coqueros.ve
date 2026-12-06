@@ -14,8 +14,8 @@ import type { RutaOptimizada } from './ruta-mapa'
 const RutaMapa = dynamic(() => import('./ruta-mapa'), {
   ssr: false,
   loading: () => (
-    <div className="h-full flex items-center justify-center bg-white rounded-lg border border-[#E8DFCE]">
-      <p className="text-[#a8815a] text-sm">Cargando mapa...</p>
+    <div className="h-full flex items-center justify-center bg-crm-panel rounded-lg border border-crm-line">
+      <p className="text-crm-muted text-sm">Cargando mapa...</p>
     </div>
   ),
 })
@@ -115,13 +115,13 @@ export default function RutaCliente({
         <div className="flex card-glass rounded-lg p-1 gap-1">
           <button
             onClick={() => setVista('lista')}
-            className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${vista === 'lista' ? 'bg-[#6FB04A] text-white' : 'text-[#a8815a] hover:text-white'}`}
+            className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${vista === 'lista' ? 'bg-crm-action text-white' : 'text-crm-muted hover:text-crm-ink'}`}
           >
             ☰ Lista
           </button>
           <button
             onClick={() => setVista('mapa')}
-            className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${vista === 'mapa' ? 'bg-[#6FB04A] text-white' : 'text-[#a8815a] hover:text-white'}`}
+            className={`px-3 py-1.5 rounded text-xs font-semibold transition-colors ${vista === 'mapa' ? 'bg-crm-action text-white' : 'text-crm-muted hover:text-crm-ink'}`}
           >
             🗺 Mapa
           </button>
@@ -130,7 +130,7 @@ export default function RutaCliente({
         <select
           value={zonaFiltro}
           onChange={e => { setZonaFiltro(e.target.value); setRutaOptimizada(null) }}
-          className="bg-white border border-[#D4C9B0] rounded-lg px-3 py-2 text-[#2a1a0e] text-sm focus:outline-none focus:border-[#6FB04A]"
+          className="bg-crm-panel border border-crm-line rounded-lg px-3 py-2 text-crm-ink text-sm focus:outline-none focus:border-crm-accent"
         >
           <option value="">Todas las zonas</option>
           {ZONAS.map(z => <option key={z} value={z}>{z}</option>)}
@@ -139,16 +139,16 @@ export default function RutaCliente({
         <label className="flex items-center gap-2 cursor-pointer">
           <div
             onClick={() => { setSoloConNevera(v => !v); setRutaOptimizada(null) }}
-            className={`w-9 h-5 rounded-full transition-colors flex items-center ${soloConNevera ? 'bg-[#006994]' : 'bg-[#6E3F22]/60'}`}
+            className={`w-9 h-5 rounded-full transition-colors flex items-center ${soloConNevera ? 'bg-crm-info' : 'bg-[#6E3F22]/60'}`}
           >
             <div className={`w-3.5 h-3.5 bg-white rounded-full shadow transition-transform mx-0.5 ${soloConNevera ? 'translate-x-4' : 'translate-x-0'}`} />
           </div>
-          <span className="text-xs text-[#a8815a]">Solo con nevera ❄️</span>
+          <span className="text-xs text-crm-muted">Solo con nevera ❄️</span>
         </label>
 
-        <div className="ml-auto flex gap-3 text-xs text-[#a8815a]">
-          <span><span className="font-bold text-[#2a1a0e]">{sinVisitar.length}</span> pendientes</span>
-          <span><span className="font-bold text-[#4a7830]">{yaVisitados.length}</span> visitados hoy</span>
+        <div className="ml-auto flex gap-3 text-xs text-crm-muted">
+          <span><span className="font-bold text-crm-ink">{sinVisitar.length}</span> pendientes</span>
+          <span><span className="font-bold text-crm-accent">{yaVisitados.length}</span> visitados hoy</span>
         </div>
       </div>
 
@@ -156,20 +156,20 @@ export default function RutaCliente({
       <div className="print:hidden card-glass p-4 mb-4">
         <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
           <div>
-            <h3 className="font-bebas text-sm tracking-widest text-[#2a1a0e]">🧭 PLANIFICACIÓN DE RUTA</h3>
-            <p className="text-xs text-[#a8815a] mt-0.5">Optimiza el orden de {paradasCoords.length} paradas pendientes</p>
+            <h3 className="font-bebas text-sm tracking-widest text-crm-ink">🧭 PLANIFICACIÓN DE RUTA</h3>
+            <p className="text-xs text-crm-muted mt-0.5">Optimiza el orden de {paradasCoords.length} paradas pendientes</p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={usarUbicacionActual}
-              className="text-xs px-3 py-1.5 border border-[#E8DFCE] text-[#a8815a] hover:border-[#D4C9B0] rounded"
+              className="text-xs px-3 py-1.5 border border-crm-line text-crm-muted hover:border-crm-line rounded"
             >
               📍 Mi ubicación
             </button>
             <button
               onClick={optimizar}
               disabled={!puedeOptimizar || optimizando}
-              className="text-xs px-3 py-1.5 bg-[#6FB04A] hover:bg-[#5a9a3a] text-white rounded disabled:opacity-50 font-semibold"
+              className="text-xs px-3 py-1.5 bg-crm-action hover:bg-crm-action-hover text-white rounded disabled:opacity-50 font-semibold"
             >
               {optimizando ? '⏳ Calculando...' : '✨ Optimizar ruta'}
             </button>
@@ -177,13 +177,13 @@ export default function RutaCliente({
               <>
                 <button
                   onClick={imprimir}
-                  className="text-xs px-3 py-1.5 border border-[#FDC829]/40 bg-[#FDC829]/10 text-[#FDC829] hover:bg-[#FDC829]/20 rounded font-semibold"
+                  className="text-xs px-3 py-1.5 border border-crm-warning/40 bg-crm-warning/10 text-crm-warning hover:bg-crm-warning/20 rounded font-semibold"
                 >
                   📄 Exportar PDF
                 </button>
                 <button
                   onClick={() => setModalMotorizado(true)}
-                  className="text-xs px-3 py-1.5 border border-[#6E3F22]/40 bg-[#6E3F22]/10 text-[#6E3F22] hover:bg-[#6E3F22]/20 rounded font-semibold"
+                  className="text-xs px-3 py-1.5 border border-crm-line bg-[#6E3F22]/10 text-crm-muted hover:bg-[#6E3F22]/20 rounded font-semibold"
                 >
                   🏍️ Asignar a motorizado
                 </button>
@@ -193,22 +193,22 @@ export default function RutaCliente({
         </div>
 
         {errorRuta && (
-          <p className="text-xs text-[#b91c1c] mb-2">{errorRuta}</p>
+          <p className="text-xs text-crm-danger mb-2">{errorRuta}</p>
         )}
 
         {rutaOptimizada && (
-          <div className="grid grid-cols-3 gap-3 text-center bg-[#FAF7F0] rounded p-3">
+          <div className="grid grid-cols-3 gap-3 text-center bg-crm-canvas rounded p-3">
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-[#a8815a]">Paradas</div>
-              <div className="text-lg font-bold text-[#2a1a0e]">{rutaOptimizada.orden.length}</div>
+              <div className="text-[10px] uppercase tracking-widest text-crm-muted">Paradas</div>
+              <div className="text-lg font-bold text-crm-ink">{rutaOptimizada.orden.length}</div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-[#a8815a]">Distancia total</div>
-              <div className="text-lg font-bold text-[#4a7830]">{(rutaOptimizada.distanciaMetros / 1000).toFixed(1)} km</div>
+              <div className="text-[10px] uppercase tracking-widest text-crm-muted">Distancia total</div>
+              <div className="text-lg font-bold text-crm-accent">{(rutaOptimizada.distanciaMetros / 1000).toFixed(1)} km</div>
             </div>
             <div>
-              <div className="text-[10px] uppercase tracking-widest text-[#a8815a]">Tiempo estimado</div>
-              <div className="text-lg font-bold text-[#FDC829]">{formatMinutos(rutaOptimizada.duracionSegundos)}</div>
+              <div className="text-[10px] uppercase tracking-widest text-crm-muted">Tiempo estimado</div>
+              <div className="text-lg font-bold text-crm-warning">{formatMinutos(rutaOptimizada.duracionSegundos)}</div>
             </div>
           </div>
         )}
@@ -225,9 +225,9 @@ export default function RutaCliente({
             rutaOptimizada={rutaOptimizada}
           />
           {filtrados.filter(a => !a.lat || !a.lng).length > 0 && (
-            <p className="text-xs text-[#a8815a] mt-2">
+            <p className="text-xs text-crm-muted mt-2">
               ⚠ {filtrados.filter(a => !a.lat || !a.lng).length} aliado(s) sin coordenadas no aparecen en el mapa.
-              <Link href="/crm/aliados" className="text-[#a8815a] hover:underline ml-1">Agrégalas desde el detalle del aliado.</Link>
+              <Link href="/crm/aliados" className="text-crm-muted hover:underline ml-1">Agrégalas desde el detalle del aliado.</Link>
             </p>
           )}
         </div>
@@ -235,7 +235,7 @@ export default function RutaCliente({
         <div className="print:hidden space-y-6">
           {rutaOptimizada && (
             <div>
-              <h2 className="text-[10px] font-bold text-[#4a7830] uppercase tracking-widest mb-3">
+              <h2 className="text-[10px] font-bold text-crm-accent uppercase tracking-widest mb-3">
                 Ruta optimizada — orden sugerido
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -254,7 +254,7 @@ export default function RutaCliente({
 
           {!rutaOptimizada && sinVisitar.length > 0 && (
             <div>
-              <h2 className="text-[10px] font-bold text-[#a8815a] uppercase tracking-widest mb-3">
+              <h2 className="text-[10px] font-bold text-crm-muted uppercase tracking-widest mb-3">
                 Pendientes — {sinVisitar.length}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -272,7 +272,7 @@ export default function RutaCliente({
 
           {yaVisitados.length > 0 && (
             <div>
-              <h2 className="text-[10px] font-bold text-[#4a7830] uppercase tracking-widest mb-3">
+              <h2 className="text-[10px] font-bold text-crm-accent uppercase tracking-widest mb-3">
                 ✓ Visitados hoy — {yaVisitados.length}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -289,7 +289,7 @@ export default function RutaCliente({
           )}
 
           {filtrados.length === 0 && (
-            <div className="text-center py-16 text-[#a8815a]">
+            <div className="text-center py-16 text-crm-muted">
               <div className="text-4xl mb-3">🗺️</div>
               <p className="text-sm">No hay aliados para los filtros seleccionados.</p>
             </div>
@@ -337,26 +337,26 @@ function AliadoCard({
     : null
 
   return (
-    <div className={`card-glass p-4 transition-colors ${visitado ? 'border-[#6FB04A]/40 opacity-70' : 'hover:border-white/70'}`}>
+    <div className={`card-glass p-4 transition-colors ${visitado ? 'border-crm-accent/40 opacity-70' : 'hover:border-crm-line'}`}>
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             {numero != null && (
-              <span className="w-6 h-6 rounded-full bg-[#6FB04A] text-white text-xs font-bold flex items-center justify-center">
+              <span className="w-6 h-6 rounded-full bg-crm-action text-white text-xs font-bold flex items-center justify-center">
                 {numero}
               </span>
             )}
             {visitado && (
-              <span className="text-[10px] font-bold bg-[#6FB04A]/20 text-[#4a7830] border border-[#6FB04A]/30 px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-bold bg-crm-accent/20 text-crm-accent border border-crm-accent/30 px-1.5 py-0.5 rounded">
                 ✓ Visitado
               </span>
             )}
           </div>
-          <Link href={`/crm/aliados/${aliado.id}`} className="font-semibold text-[#2a1a0e] hover:text-[#4a7830] transition-colors text-sm leading-tight block mt-1">
+          <Link href={`/crm/aliados/${aliado.id}`} className="font-semibold text-crm-ink hover:text-crm-accent transition-colors text-sm leading-tight block mt-1">
             {aliado.nombre}
           </Link>
           {aliado.direccion && (
-            <p className="text-xs text-[#a8815a] mt-0.5 truncate">{aliado.direccion}</p>
+            <p className="text-xs text-crm-muted mt-0.5 truncate">{aliado.direccion}</p>
           )}
         </div>
         {aliado.tiene_nevera && <span className="text-lg shrink-0" title="Nevera colocada">❄️</span>}
@@ -365,7 +365,7 @@ function AliadoCard({
       <div className="flex flex-wrap gap-1.5 mb-3">
         <TipoBadge tipo={aliado.tipo} />
         {aliado.zona && (
-          <span className="text-[10px] text-[#a8815a] bg-[#6E3F22]/10 border border-[#E8DFCE]/60 px-1.5 py-0.5 rounded">
+          <span className="text-[10px] text-crm-muted bg-[#6E3F22]/10 border border-crm-line px-1.5 py-0.5 rounded">
             📍 {aliado.zona}
           </span>
         )}
@@ -375,7 +375,7 @@ function AliadoCard({
       </div>
 
       {contactoPrincipal && (
-        <div className="text-xs text-[#a8815a] mb-3 truncate">
+        <div className="text-xs text-crm-muted mb-3 truncate">
           👤 {contactoPrincipal.nombre}{contactoPrincipal.cargo ? ` · ${contactoPrincipal.cargo}` : ''}
         </div>
       )}
@@ -392,7 +392,7 @@ function AliadoCard({
         {!visitado && (
           <button
             onClick={onVisitar}
-            className="flex-1 flex items-center justify-center gap-1 bg-[#6FB04A]/15 hover:bg-[#6FB04A]/25 border border-[#6FB04A]/30 text-[#4a7830] text-xs font-semibold py-2 rounded-lg"
+            className="flex-1 flex items-center justify-center gap-1 bg-crm-accent/15 hover:bg-crm-accent/25 border border-crm-accent/30 text-crm-accent text-xs font-semibold py-2 rounded-lg"
           >
             ✓ Visitar
           </button>
@@ -400,7 +400,7 @@ function AliadoCard({
         {visitado && (
           <button
             onClick={onVisitar}
-            className="flex-1 flex items-center justify-center text-[10px] text-[#a8815a] hover:text-[#a8815a] py-2 rounded-lg border border-[#E8DFCE]/60"
+            className="flex-1 flex items-center justify-center text-[10px] text-crm-muted hover:text-crm-muted py-2 rounded-lg border border-crm-line"
           >
             + otra visita
           </button>
@@ -529,39 +529,39 @@ function AsignarMotorizadoModal({
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bebas text-xl tracking-widest text-[#2a1a0e]">🏍️ ASIGNAR A MOTORIZADO</h2>
-          <button onClick={onClose} className="text-[#a8815a] hover:text-[#2a1a0e] text-2xl leading-none">×</button>
+          <h2 className="font-bebas text-xl tracking-widest text-crm-ink">🏍️ ASIGNAR A MOTORIZADO</h2>
+          <button onClick={onClose} className="text-crm-muted hover:text-crm-ink text-2xl leading-none">×</button>
         </div>
 
-        <div className="bg-[#FAF7F0] rounded p-3 mb-4 grid grid-cols-3 gap-2 text-center">
+        <div className="bg-crm-canvas rounded p-3 mb-4 grid grid-cols-3 gap-2 text-center">
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-[#a8815a]">Distancia</div>
-            <div className="font-bold text-[#4a7830]">{km.toFixed(1)} km</div>
+            <div className="text-[10px] uppercase tracking-widest text-crm-muted">Distancia</div>
+            <div className="font-bold text-crm-accent">{km.toFixed(1)} km</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-[#a8815a]">Paradas</div>
-            <div className="font-bold text-[#2a1a0e]">{ruta.orden.length}</div>
+            <div className="text-[10px] uppercase tracking-widest text-crm-muted">Paradas</div>
+            <div className="font-bold text-crm-ink">{ruta.orden.length}</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-[#a8815a]">Costo</div>
-            <div className="font-bold text-[#2a1a0e]">${costo.toFixed(2)}</div>
+            <div className="text-[10px] uppercase tracking-widest text-crm-muted">Costo</div>
+            <div className="font-bold text-crm-ink">${costo.toFixed(2)}</div>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-[#6E3F22] mb-1">Fecha</label>
+            <label className="block text-xs font-semibold text-crm-muted mb-1">Fecha</label>
             <input
               type="date"
               value={fecha}
               onChange={e => setFecha(e.target.value)}
               required
-              className="w-full border border-[#D4C9B0] rounded px-3 py-2 text-sm text-[#2a1a0e] focus:outline-none focus:border-[#6FB04A]"
+              className="w-full border border-crm-line rounded px-3 py-2 text-sm text-crm-ink focus:outline-none focus:border-crm-accent"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#6E3F22] mb-1">Tarifa por km (USD)</label>
+            <label className="block text-xs font-semibold text-crm-muted mb-1">Tarifa por km (USD)</label>
             <input
               type="number"
               step="0.01"
@@ -569,47 +569,47 @@ function AsignarMotorizadoModal({
               value={tarifa}
               onChange={e => setTarifa(e.target.value)}
               required
-              className="w-full border border-[#D4C9B0] rounded px-3 py-2 text-sm text-[#2a1a0e] focus:outline-none focus:border-[#6FB04A]"
+              className="w-full border border-crm-line rounded px-3 py-2 text-sm text-crm-ink focus:outline-none focus:border-crm-accent"
             />
-            <p className="text-[10px] text-[#a8815a] mt-1">Precargado en $0.22. La tarifa queda registrada en la ruta.</p>
+            <p className="text-[10px] text-crm-muted mt-1">Precargado en $0.22. La tarifa queda registrada en la ruta.</p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#6E3F22] mb-1">Motorizado (opcional)</label>
+            <label className="block text-xs font-semibold text-crm-muted mb-1">Motorizado (opcional)</label>
             <input
               type="text"
               value={nombre}
               onChange={e => setNombre(e.target.value)}
               placeholder="Ej: José"
-              className="w-full border border-[#D4C9B0] rounded px-3 py-2 text-sm text-[#2a1a0e] focus:outline-none focus:border-[#6FB04A]"
+              className="w-full border border-crm-line rounded px-3 py-2 text-sm text-crm-ink focus:outline-none focus:border-crm-accent"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#6E3F22] mb-1">Notas (opcional)</label>
+            <label className="block text-xs font-semibold text-crm-muted mb-1">Notas (opcional)</label>
             <textarea
               value={notas}
               onChange={e => setNotas(e.target.value)}
               rows={2}
-              className="w-full border border-[#D4C9B0] rounded px-3 py-2 text-sm text-[#2a1a0e] focus:outline-none focus:border-[#6FB04A]"
+              className="w-full border border-crm-line rounded px-3 py-2 text-sm text-crm-ink focus:outline-none focus:border-crm-accent"
             />
           </div>
 
-          {error && <p className="text-xs text-[#b91c1c]">{error}</p>}
+          {error && <p className="text-xs text-crm-danger">{error}</p>}
 
           <div className="flex gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="flex-1 py-2 rounded border border-[#D4C9B0] text-[#6E3F22] text-sm font-semibold hover:bg-black/5 disabled:opacity-50"
+              className="flex-1 py-2 rounded border border-crm-line text-crm-muted text-sm font-semibold hover:bg-crm-soft disabled:opacity-50"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving || tarifaNum <= 0}
-              className="flex-1 py-2 rounded bg-[#6FB04A] hover:bg-[#5a9a3a] text-white text-sm font-semibold disabled:opacity-50"
+              className="flex-1 py-2 rounded bg-crm-action hover:bg-crm-action-hover text-white text-sm font-semibold disabled:opacity-50"
             >
               {saving ? 'Guardando...' : 'Asignar ruta'}
             </button>

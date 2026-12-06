@@ -12,10 +12,10 @@ export default async function NuevoProductoPage() {
   return (
     <div className="p-6 lg:p-8 max-w-3xl">
       <div className="mb-6">
-        <h1 className="font-bebas text-3xl tracking-widest text-[#F5F5DC]">NUEVO PRODUCTO</h1>
-        <p className="text-[#C0D1C6] text-sm mt-0.5">Agrega un SKU al catálogo. Podrás añadir receta y bitácora después.</p>
+        <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">NUEVO PRODUCTO</h1>
+        <p className="text-crm-muted text-sm mt-0.5">Agrega un SKU al catálogo. Podrás añadir receta y bitácora después.</p>
       </div>
-      <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-5">
+      <div className="bg-crm-panel border border-crm-line rounded-lg p-5">
         <ProductoForm />
       </div>
     </div>

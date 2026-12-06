@@ -14,15 +14,15 @@ export default async function ProveedoresPage() {
 
   return (
     <div className="p-6 lg:p-8">
-      <div className="flex items-center gap-2 text-xs text-[#6E3F22] mb-5">
-        <Link href="/crm/productos" className="hover:text-[#C0D1C6]">Productos</Link>
+      <div className="flex items-center gap-2 text-xs text-crm-muted mb-5">
+        <Link href="/crm/productos" className="hover:text-crm-muted">Productos</Link>
         <span>/</span>
-        <span className="text-[#C0D1C6]">Proveedores</span>
+        <span className="text-crm-muted">Proveedores</span>
       </div>
 
       <div className="mb-6">
-        <h1 className="font-bebas text-3xl tracking-widest text-[#F5F5DC]">PROVEEDORES</h1>
-        <p className="text-[#C0D1C6] text-sm mt-0.5">Contactos de proveedores de ingredientes e insumos.</p>
+        <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">PROVEEDORES</h1>
+        <p className="text-crm-muted text-sm mt-0.5">Contactos de proveedores de ingredientes e insumos.</p>
       </div>
 
       <ProveedoresTable proveedores={proveedores ?? []} />

@@ -123,7 +123,7 @@ export default function FormularioNota({ tipo, aliadoInicial, aliados, productos
           {filas.map(fila => {
             const producto = catalogo.get(fila.producto_id)
             const disponible = bodega.find(b => b.producto_id === fila.producto_id)?.stock_actual ?? 0
-            return <section key={fila.clave} className="space-y-2 rounded-xl border border-[#e3d5c1] bg-white/60 p-3">
+            return <section key={fila.clave} className="space-y-2 rounded-xl border border-crm-line bg-crm-panel p-3">
               {corte ? <h3 className="font-semibold">{producto ? nombreProducto(producto) : 'Producto'} · {fila.previo} en nevera</h3> :
                 <label className="block text-sm font-semibold">Producto
                   <select className={campo} required={!directa} value={fila.producto_id} onChange={e => editar(fila.clave, {
@@ -146,7 +146,7 @@ export default function FormularioNota({ tipo, aliadoInicial, aliados, productos
                 </> : <Numero etiqueta="Cantidad" valor={fila.cantidad} min={0.01} max={!directa && producto ? disponible : undefined} cambiar={cantidad => editar(fila.clave, { cantidad })} />}
                 <Numero etiqueta="Precio unit. (USD)" valor={fila.precio} cambiar={precio => editar(fila.clave, { precio })} />
               </div>
-              {corte && <p className={vendidas(fila) < 0 ? 'text-sm text-red-800' : 'text-sm'}>
+              {corte && <p className={vendidas(fila) < 0 ? 'text-sm text-crm-danger' : 'text-sm'}>
                 {vendidas(fila) < 0 ? 'El conteo y la merma superan el stock previo.' :
                   `${vendidas(fila)} vendidas · ${redondear(Number(fila.conteo) + Number(fila.reposicion))} quedan en nevera`}
               </p>}
@@ -170,7 +170,7 @@ export default function FormularioNota({ tipo, aliadoInicial, aliados, productos
           </label>
         </fieldset>
         <p className="font-semibold">{tipo === 'consignacion' ? 'Valor en consignación' : 'Total'} {dinero(total)}</p>
-        {error && <p role="alert" className="text-red-800">{error}</p>}
+        {error && <p role="alert" className="text-crm-danger">{error}</p>}
         <button className={boton} disabled={ocupado || conteoInvalido || !filas.length}>{ocupado ? 'Emitiendo…' : 'Emitir nota de entrega'}</button>
       </form>
     </ModalOperacion>

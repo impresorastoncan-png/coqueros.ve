@@ -1,5 +1,6 @@
 'use client'
 
+import { colorIndicador } from '@/lib/crm-colores'
 import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -87,8 +88,8 @@ export default function InventarioCliente({
           onClick={() => setTab('movimientos')}
           className={`text-xs px-3 py-1.5 rounded-md border transition-colors ${
             tab === 'movimientos'
-              ? 'border-[#6FB04A]/60 bg-[#6FB04A]/15 text-[#6FB04A]'
-              : 'border-[#6E3F22]/40 text-[#C0D1C6] hover:border-[#6E3F22]/60'
+              ? 'border-crm-accent/60 bg-crm-accent/15 text-crm-accent'
+              : 'border-crm-line text-crm-muted hover:border-crm-line'
           }`}
         >
           📜 Últimos movimientos
@@ -124,19 +125,19 @@ function KpiCard({
   return (
     <button
       onClick={onClick}
-      className={`text-left bg-[#2a1a0e] border rounded-lg p-5 transition-colors ${
-        active ? 'border-[#F5F5DC]/40' : 'border-[#6E3F22]/40 hover:border-[#6E3F22]/60'
+      className={`text-left bg-crm-panel border rounded-lg p-5 transition-colors ${
+        active ? 'border-[#F5F5DC]/40' : 'border-crm-line hover:border-crm-line'
       }`}
     >
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider">{title}</span>
+        <span className="text-xs font-semibold text-crm-muted uppercase tracking-wider">{title}</span>
         <span className="text-2xl">{icon}</span>
       </div>
-      <div className="text-3xl font-bold" style={{ color }}>{value}</div>
+      <div className="text-3xl font-bold" style={{ color: colorIndicador(color) }}>{value}</div>
       <div className="flex items-center justify-between mt-1.5">
-        <span className="text-xs text-[#6E3F22]">{subtitle}</span>
+        <span className="text-xs text-crm-muted">{subtitle}</span>
         {badge && (
-          <span className="text-[10px] font-bold bg-[#ef4444]/20 text-[#ef4444] border border-[#ef4444]/30 px-1.5 py-0.5 rounded">
+          <span className="text-[10px] font-bold bg-crm-danger/20 text-crm-danger border border-crm-danger/30 px-1.5 py-0.5 rounded">
             ⚠ {badge}
           </span>
         )}
@@ -155,10 +156,10 @@ function MateriaPrimaTable({ ingredientes }: { ingredientes: Ingrediente[] }) {
   }
 
   return (
-    <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg overflow-hidden">
+    <div className="bg-crm-panel border border-crm-line rounded-lg overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-[#1a1007] text-[10px] uppercase tracking-widest text-[#C0D1C6]">
+          <thead className="bg-crm-soft text-[10px] uppercase tracking-widest text-crm-muted">
             <tr>
               <th className="text-left px-4 py-3">Ingrediente</th>
               <th className="text-left px-4 py-3">Categoría</th>
@@ -169,24 +170,24 @@ function MateriaPrimaTable({ ingredientes }: { ingredientes: Ingrediente[] }) {
               <th className="text-right px-4 py-3">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#6E3F22]/20">
+          <tbody className="divide-y divide-crm-line">
             {ingredientes.map(ing => {
               const bajo = ing.stock_actual < ing.stock_minimo && ing.stock_minimo > 0
               const valor = Number(ing.stock_actual ?? 0) * Number(ing.costo_unitario ?? 0)
               return (
-                <tr key={ing.id} className={bajo ? 'bg-[#ef4444]/5' : ''}>
-                  <td className="px-4 py-3 text-[#F5F5DC] font-medium">{ing.nombre}</td>
-                  <td className="px-4 py-3 text-[#C0D1C6] text-xs capitalize">{ing.categoria ?? '—'}</td>
-                  <td className={`px-4 py-3 text-right font-bold ${bajo ? 'text-[#ef4444]' : 'text-[#F5F5DC]'}`}>
-                    {Number(ing.stock_actual).toFixed(2)} <span className="text-[#6E3F22] font-normal text-xs">{ing.unidad ?? ''}</span>
+                <tr key={ing.id} className={bajo ? 'bg-crm-danger/5' : ''}>
+                  <td className="px-4 py-3 text-crm-ink font-medium">{ing.nombre}</td>
+                  <td className="px-4 py-3 text-crm-muted text-xs capitalize">{ing.categoria ?? '—'}</td>
+                  <td className={`px-4 py-3 text-right font-bold ${bajo ? 'text-crm-danger' : 'text-crm-ink'}`}>
+                    {Number(ing.stock_actual).toFixed(2)} <span className="text-crm-muted font-normal text-xs">{ing.unidad ?? ''}</span>
                   </td>
-                  <td className="px-4 py-3 text-right text-[#C0D1C6] text-xs">{Number(ing.stock_minimo).toFixed(2)}</td>
-                  <td className="px-4 py-3 text-right text-[#6FB04A] text-xs">${valor.toFixed(2)}</td>
-                  <td className="px-4 py-3 text-[#C0D1C6] text-xs">{ing.proveedor?.nombre ?? '—'}</td>
+                  <td className="px-4 py-3 text-right text-crm-muted text-xs">{Number(ing.stock_minimo).toFixed(2)}</td>
+                  <td className="px-4 py-3 text-right text-crm-accent text-xs">${valor.toFixed(2)}</td>
+                  <td className="px-4 py-3 text-crm-muted text-xs">{ing.proveedor?.nombre ?? '—'}</td>
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => setAjusteFor(ing)}
-                      className="text-xs bg-[#6FB04A]/15 hover:bg-[#6FB04A]/25 border border-[#6FB04A]/30 text-[#6FB04A] px-3 py-1 rounded"
+                      className="text-xs bg-crm-accent/15 hover:bg-crm-accent/25 border border-crm-accent/30 text-crm-accent px-3 py-1 rounded"
                     >
                       Ajustar
                     </button>
@@ -257,7 +258,7 @@ function AjusteMateriaModal({ ingrediente, onClose }: { ingrediente: Ingrediente
             <select
               value={operacion}
               onChange={e => setOperacion(e.target.value as OperacionUI)}
-              className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+              className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
             >
               <option value="entrada">Entrada (compra/producción)</option>
               <option value="salida">Salida (uso en producción)</option>
@@ -270,20 +271,20 @@ function AjusteMateriaModal({ ingrediente, onClose }: { ingrediente: Ingrediente
             <input
               type="number" step="0.01" min={isSet ? 0 : undefined} value={cantidad}
               onChange={e => setCantidad(e.target.value)}
-              className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+              className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
               placeholder="0.00"
             />
           </Field>
         </div>
 
-        <div className="bg-[#1a1007] border border-[#6E3F22]/40 rounded p-3 text-xs text-[#C0D1C6]">
-          Stock antes: <span className="text-[#F5F5DC] font-bold">{antes.toFixed(2)}</span>
+        <div className="bg-crm-soft border border-crm-line rounded p-3 text-xs text-crm-muted">
+          Stock antes: <span className="text-crm-ink font-bold">{antes.toFixed(2)}</span>
           {' → '}
-          Después: <span className={`font-bold ${delta < 0 ? 'text-[#ef4444]' : 'text-[#6FB04A]'}`}>
+          Después: <span className={`font-bold ${delta < 0 ? 'text-crm-danger' : 'text-crm-accent'}`}>
             {despues.toFixed(2)}
           </span>
           {isSet && cantidad && (
-            <span className="ml-2 text-[10px] text-[#6E3F22]">(Δ {delta >= 0 ? '+' : ''}{delta.toFixed(2)})</span>
+            <span className="ml-2 text-[10px] text-crm-muted">(Δ {delta >= 0 ? '+' : ''}{delta.toFixed(2)})</span>
           )}
         </div>
 
@@ -291,7 +292,7 @@ function AjusteMateriaModal({ ingrediente, onClose }: { ingrediente: Ingrediente
           <input
             type="number" step="0.01" value={minimo}
             onChange={e => setMinimo(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
           />
         </Field>
 
@@ -299,17 +300,17 @@ function AjusteMateriaModal({ ingrediente, onClose }: { ingrediente: Ingrediente
           <input
             type="text" value={motivo}
             onChange={e => setMotivo(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
             placeholder="Ej: Compra a proveedor X"
           />
         </Field>
 
         <div className="flex gap-2 justify-end pt-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-[#C0D1C6] hover:text-white">Cancelar</button>
+          <button onClick={onClose} className="px-4 py-2 text-sm text-crm-muted hover:text-crm-ink">Cancelar</button>
           <button
             onClick={submit}
             disabled={pending || cantidad === '' || (isSet ? Number(cantidad) < 0 : Number(cantidad) <= 0)}
-            className="px-4 py-2 bg-[#6FB04A] hover:bg-[#5a9a3a] text-white rounded text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 bg-crm-action hover:bg-crm-action-hover text-white rounded text-sm font-semibold disabled:opacity-50"
           >
             {pending ? 'Guardando...' : 'Guardar'}
           </button>
@@ -352,19 +353,19 @@ function ProductoTerminadoTable({ productoStock, aliados }: { productoStock: Pro
             : nombre.includes('Coquitos') ? '❄️'
               : '🥥'
         return (
-          <div key={nombre} className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3 bg-[#1a1007] border-b border-[#6E3F22]/40">
+          <div key={nombre} className="bg-crm-panel border border-crm-line rounded-lg overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3 bg-crm-soft border-b border-crm-line">
               <div className="flex items-center gap-3">
                 <span className="text-lg">{emoji}</span>
-                <h2 className="font-bebas text-lg tracking-widest text-[#F5F5DC]">{nombre.toUpperCase()}</h2>
+                <h2 className="font-bebas text-lg tracking-widest text-crm-ink">{nombre.toUpperCase()}</h2>
               </div>
               <div className="flex gap-4 text-xs">
-                <span className="text-[#C0D1C6]">{totalUds.toFixed(0)} uds</span>
-                <span className="text-[#6FB04A] font-bold">${totalValor.toFixed(2)}</span>
+                <span className="text-crm-muted">{totalUds.toFixed(0)} uds</span>
+                <span className="text-crm-accent font-bold">${totalValor.toFixed(2)}</span>
               </div>
             </div>
             <table className="w-full text-sm">
-              <thead className="text-[10px] uppercase tracking-widest text-[#6E3F22] border-b border-[#6E3F22]/30">
+              <thead className="text-[10px] uppercase tracking-widest text-crm-muted border-b border-crm-line">
                 <tr>
                   <th className="text-left px-4 py-2 font-bold">Presentación</th>
                   <th className="text-right px-4 py-2 font-bold">Stock</th>
@@ -373,31 +374,31 @@ function ProductoTerminadoTable({ productoStock, aliados }: { productoStock: Pro
                   <th className="text-right px-4 py-2 font-bold">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#6E3F22]/20">
+              <tbody className="divide-y divide-crm-line">
                 {items.map(ps => {
                   const p = ps.producto
                   const bajo = ps.stock_actual < ps.stock_minimo && ps.stock_minimo > 0
                   const valor = Number(ps.stock_actual ?? 0) * Number(p?.costo ?? 0)
                   return (
-                    <tr key={ps.id} className={bajo ? 'bg-[#ef4444]/5' : ''}>
-                      <td className="px-4 py-3 text-[#F5F5DC] font-medium">{p?.presentacion ?? '—'}</td>
-                      <td className={`px-4 py-3 text-right font-bold ${bajo ? 'text-[#ef4444]' : 'text-[#F5F5DC]'}`}>
+                    <tr key={ps.id} className={bajo ? 'bg-crm-danger/5' : ''}>
+                      <td className="px-4 py-3 text-crm-ink font-medium">{p?.presentacion ?? '—'}</td>
+                      <td className={`px-4 py-3 text-right font-bold ${bajo ? 'text-crm-danger' : 'text-crm-ink'}`}>
                         {Number(ps.stock_actual).toFixed(0)}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#C0D1C6] text-xs">{Number(ps.stock_minimo).toFixed(0)}</td>
-                      <td className="px-4 py-3 text-right text-[#6FB04A] text-xs">${valor.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-right text-crm-muted text-xs">{Number(ps.stock_minimo).toFixed(0)}</td>
+                      <td className="px-4 py-3 text-right text-crm-accent text-xs">${valor.toFixed(2)}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex gap-2 justify-end">
                           <button
                             onClick={() => setAjusteFor(ps)}
-                            className="text-xs bg-[#6FB04A]/15 hover:bg-[#6FB04A]/25 border border-[#6FB04A]/30 text-[#6FB04A] px-3 py-1 rounded"
+                            className="text-xs bg-crm-accent/15 hover:bg-crm-accent/25 border border-crm-accent/30 text-crm-accent px-3 py-1 rounded"
                           >
                             Ajustar
                           </button>
                           <button
                             onClick={() => setTrasladoFor(ps)}
                             disabled={ps.stock_actual <= 0}
-                            className="text-xs bg-[#006994]/15 hover:bg-[#006994]/25 border border-[#006994]/30 text-[#67c8f0] px-3 py-1 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="text-xs bg-crm-info/15 hover:bg-crm-info/25 border border-crm-info/30 text-crm-info px-3 py-1 rounded disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             → Aliado
                           </button>
@@ -473,7 +474,7 @@ function AjusteProductoModal({ productoStock, onClose }: { productoStock: Produc
             <select
               value={operacion}
               onChange={e => setOperacion(e.target.value as OperacionUI)}
-              className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+              className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
             >
               <option value="entrada">Entrada (producción)</option>
               <option value="salida">Salida directa</option>
@@ -486,20 +487,20 @@ function AjusteProductoModal({ productoStock, onClose }: { productoStock: Produc
             <input
               type="number" step="1" min={isSet ? 0 : undefined} value={cantidad}
               onChange={e => setCantidad(e.target.value)}
-              className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+              className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
               placeholder="0"
             />
           </Field>
         </div>
 
-        <div className="bg-[#1a1007] border border-[#6E3F22]/40 rounded p-3 text-xs text-[#C0D1C6]">
-          Stock antes: <span className="text-[#F5F5DC] font-bold">{antes.toFixed(0)}</span>
+        <div className="bg-crm-soft border border-crm-line rounded p-3 text-xs text-crm-muted">
+          Stock antes: <span className="text-crm-ink font-bold">{antes.toFixed(0)}</span>
           {' → '}
-          Después: <span className={`font-bold ${delta < 0 ? 'text-[#ef4444]' : 'text-[#6FB04A]'}`}>
+          Después: <span className={`font-bold ${delta < 0 ? 'text-crm-danger' : 'text-crm-accent'}`}>
             {despues.toFixed(0)}
           </span>
           {isSet && cantidad && (
-            <span className="ml-2 text-[10px] text-[#6E3F22]">(Δ {delta >= 0 ? '+' : ''}{delta.toFixed(0)})</span>
+            <span className="ml-2 text-[10px] text-crm-muted">(Δ {delta >= 0 ? '+' : ''}{delta.toFixed(0)})</span>
           )}
         </div>
 
@@ -507,7 +508,7 @@ function AjusteProductoModal({ productoStock, onClose }: { productoStock: Produc
           <input
             type="number" step="1" value={minimo}
             onChange={e => setMinimo(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
           />
         </Field>
 
@@ -515,16 +516,16 @@ function AjusteProductoModal({ productoStock, onClose }: { productoStock: Produc
           <input
             type="text" value={motivo}
             onChange={e => setMotivo(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
           />
         </Field>
 
         <div className="flex gap-2 justify-end pt-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-[#C0D1C6] hover:text-white">Cancelar</button>
+          <button onClick={onClose} className="px-4 py-2 text-sm text-crm-muted hover:text-crm-ink">Cancelar</button>
           <button
             onClick={submit}
             disabled={pending || cantidad === '' || (isSet ? Number(cantidad) < 0 : Number(cantidad) <= 0)}
-            className="px-4 py-2 bg-[#6FB04A] hover:bg-[#5a9a3a] text-white rounded text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 bg-crm-action hover:bg-crm-action-hover text-white rounded text-sm font-semibold disabled:opacity-50"
           >
             {pending ? 'Guardando...' : 'Guardar'}
           </button>
@@ -561,15 +562,15 @@ function TrasladoModal({ productoStock, aliados, onClose }: { productoStock: Pro
   return (
     <Modal onClose={onClose} title={`Enviar a aliado — ${p?.nombre} ${p?.presentacion}`}>
       <div className="space-y-4">
-        <div className="text-xs text-[#C0D1C6]">
-          Disponible en bodega: <span className="font-bold text-[#F5F5DC]">{disponible} uds</span>
+        <div className="text-xs text-crm-muted">
+          Disponible en bodega: <span className="font-bold text-crm-ink">{disponible} uds</span>
         </div>
 
         <Field label="Aliado destino">
           <select
             value={aliadoId}
             onChange={e => setAliadoId(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
           >
             <option value="">— Elegir aliado —</option>
             {aliados.map(a => (
@@ -584,7 +585,7 @@ function TrasladoModal({ productoStock, aliados, onClose }: { productoStock: Pro
           <input
             type="number" step="1" min="1" max={disponible} value={cantidad}
             onChange={e => setCantidad(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
             placeholder="0"
           />
         </Field>
@@ -593,17 +594,17 @@ function TrasladoModal({ productoStock, aliados, onClose }: { productoStock: Pro
           <input
             type="text" value={motivo}
             onChange={e => setMotivo(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
             placeholder="Ej: Restock semanal"
           />
         </Field>
 
         <div className="flex gap-2 justify-end pt-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-[#C0D1C6] hover:text-white">Cancelar</button>
+          <button onClick={onClose} className="px-4 py-2 text-sm text-crm-muted hover:text-crm-ink">Cancelar</button>
           <button
             onClick={submit}
             disabled={pending || !aliadoId || !cantidad || Number(cantidad) <= 0 || Number(cantidad) > disponible}
-            className="px-4 py-2 bg-[#006994] hover:bg-[#00577a] text-white rounded text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 bg-crm-info hover:bg-[#00577a] text-white rounded text-sm font-semibold disabled:opacity-50"
           >
             {pending ? 'Enviando...' : 'Trasladar'}
           </button>
@@ -639,42 +640,42 @@ function StockClientesTable({ stockAliado }: { stockAliado: StockAliado[] }) {
         const totalUds = items.reduce((s, i) => s + Number(i.cantidad), 0)
         const totalValor = items.reduce((s, i) => s + Number(i.cantidad) * Number(i.producto?.precio_final ?? i.producto?.precio_detal ?? 0), 0)
         return (
-          <div key={aliado?.id} className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#1a1007] border-b border-[#6E3F22]/40">
+          <div key={aliado?.id} className="bg-crm-panel border border-crm-line rounded-lg overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 bg-crm-soft border-b border-crm-line">
               <div className="flex items-center gap-3">
-                <Link href={`/crm/aliados/${aliado?.id}`} className="font-semibold text-[#F5F5DC] hover:text-[#6FB04A]">
+                <Link href={`/crm/aliados/${aliado?.id}`} className="font-semibold text-crm-ink hover:text-crm-accent">
                   {aliado?.nombre}
                 </Link>
                 {aliado?.zona && (
-                  <span className="text-[10px] text-[#6E3F22] bg-[#6E3F22]/10 border border-[#6E3F22]/20 px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] text-crm-muted bg-[#6E3F22]/10 border border-crm-line px-1.5 py-0.5 rounded">
                     📍 {aliado.zona}
                   </span>
                 )}
               </div>
               <div className="flex gap-4 text-xs">
-                <span className="text-[#C0D1C6]">{totalUds.toFixed(0)} uds</span>
-                <span className="text-[#6FB04A] font-bold">${totalValor.toFixed(2)}</span>
+                <span className="text-crm-muted">{totalUds.toFixed(0)} uds</span>
+                <span className="text-crm-accent font-bold">${totalValor.toFixed(2)}</span>
               </div>
             </div>
 
             <table className="w-full text-sm">
-              <tbody className="divide-y divide-[#6E3F22]/20">
+              <tbody className="divide-y divide-crm-line">
                 {items.map(item => (
                   <tr key={item.id}>
-                    <td className="px-4 py-2.5 text-[#F5F5DC]">
+                    <td className="px-4 py-2.5 text-crm-ink">
                       {item.producto?.nombre}{' '}
-                      <span className="text-[#6E3F22] text-xs">{item.producto?.presentacion}</span>
+                      <span className="text-crm-muted text-xs">{item.producto?.presentacion}</span>
                     </td>
-                    <td className="px-4 py-2.5 text-right font-bold text-[#F5F5DC]">
+                    <td className="px-4 py-2.5 text-right font-bold text-crm-ink">
                       {Number(item.cantidad).toFixed(0)} uds
                     </td>
-                    <td className="px-4 py-2.5 text-right text-[#6FB04A] text-xs">
+                    <td className="px-4 py-2.5 text-right text-crm-accent text-xs">
                       ${(Number(item.cantidad) * Number(item.producto?.precio_final ?? item.producto?.precio_detal ?? 0)).toFixed(2)}
                     </td>
                     <td className="px-4 py-2.5 text-right w-32">
                       <button
                         onClick={() => setReducirFor(item)}
-                        className="text-xs bg-[#FDC829]/15 hover:bg-[#FDC829]/25 border border-[#FDC829]/30 text-[#FDC829] px-3 py-1 rounded"
+                        className="text-xs bg-crm-warning/15 hover:bg-crm-warning/25 border border-crm-warning/30 text-crm-warning px-3 py-1 rounded"
                       >
                         Reducir
                       </button>
@@ -727,64 +728,64 @@ function ReducirClienteModal({ item, onClose }: { item: StockAliado; onClose: ()
   return (
     <Modal onClose={onClose} title={`Reducir stock — ${p?.nombre} ${p?.presentacion}`}>
       <div className="space-y-4">
-        <div className="text-xs text-[#C0D1C6]">
-          Aliado: <span className="text-[#F5F5DC] font-bold">{item.aliado?.nombre}</span>
-          {' · '}Stock actual: <span className="text-[#F5F5DC] font-bold">{disponible} uds</span>
+        <div className="text-xs text-crm-muted">
+          Aliado: <span className="text-crm-ink font-bold">{item.aliado?.nombre}</span>
+          {' · '}Stock actual: <span className="text-crm-ink font-bold">{disponible} uds</span>
         </div>
 
         <Field label="Cantidad a reducir">
           <input
             type="number" step="1" min="1" max={disponible} value={cantidad}
             onChange={e => setCantidad(e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+            className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
             placeholder="0"
             autoFocus
           />
         </Field>
 
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-[#C0D1C6] mb-2">¿Es una venta?</div>
+          <div className="text-[10px] uppercase tracking-widest text-crm-muted mb-2">¿Es una venta?</div>
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={() => setEsVenta(true)}
               className={`px-3 py-3 rounded border text-sm font-semibold transition-colors ${
                 esVenta === true
-                  ? 'border-[#6FB04A]/60 bg-[#6FB04A]/20 text-[#6FB04A]'
-                  : 'border-[#6E3F22]/40 text-[#C0D1C6] hover:border-[#6E3F22]/60'
+                  ? 'border-crm-accent/60 bg-crm-accent/20 text-crm-accent'
+                  : 'border-crm-line text-crm-muted hover:border-crm-line'
               }`}
             >
               ✓ Sí, venta
-              <div className="text-[10px] text-[#6E3F22] font-normal mt-0.5">Se registra en Ventas</div>
+              <div className="text-[10px] text-crm-muted font-normal mt-0.5">Se registra en Ventas</div>
             </button>
             <button
               onClick={() => setEsVenta(false)}
               className={`px-3 py-3 rounded border text-sm font-semibold transition-colors ${
                 esVenta === false
-                  ? 'border-[#FDC829]/60 bg-[#FDC829]/20 text-[#FDC829]'
-                  : 'border-[#6E3F22]/40 text-[#C0D1C6] hover:border-[#6E3F22]/60'
+                  ? 'border-crm-warning/60 bg-crm-warning/20 text-crm-warning'
+                  : 'border-crm-line text-crm-muted hover:border-crm-line'
               }`}
             >
               ✗ No, ajuste
-              <div className="text-[10px] text-[#6E3F22] font-normal mt-0.5">Merma, devolución, etc.</div>
+              <div className="text-[10px] text-crm-muted font-normal mt-0.5">Merma, devolución, etc.</div>
             </button>
           </div>
         </div>
 
         {esVenta === true && (
-          <div className="bg-[#6FB04A]/10 border border-[#6FB04A]/30 rounded p-3 space-y-3">
+          <div className="bg-crm-accent/10 border border-crm-accent/30 rounded p-3 space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <Field label="Precio unitario ($)">
                 <input
                   type="number" step="0.01" value={precioUnit}
                   onChange={e => setPrecioUnit(e.target.value)}
-                  className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+                  className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
                 />
               </Field>
               <Field label="Método de pago">
                 <select
                   value={metodoPago}
                   onChange={e => setMetodoPago(e.target.value)}
-                  className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+                  className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
                 >
                   <option value="efectivo-usd">Efectivo USD</option>
                   <option value="efectivo-bs">Efectivo Bs</option>
@@ -797,9 +798,9 @@ function ReducirClienteModal({ item, onClose }: { item: StockAliado; onClose: ()
               </Field>
             </div>
             {cantidad && Number(cantidad) > 0 && (
-              <div className="text-xs text-[#C0D1C6]">
-                Venta total: <span className="text-[#6FB04A] font-bold">${(Number(cantidad) * Number(precioUnit || 0)).toFixed(2)}</span>
-                {' · '}Ganancia: <span className="text-[#6FB04A] font-bold">${(Number(cantidad) * (Number(precioUnit || 0) - Number(p?.costo ?? 0))).toFixed(2)}</span>
+              <div className="text-xs text-crm-muted">
+                Venta total: <span className="text-crm-accent font-bold">${(Number(cantidad) * Number(precioUnit || 0)).toFixed(2)}</span>
+                {' · '}Ganancia: <span className="text-crm-accent font-bold">${(Number(cantidad) * (Number(precioUnit || 0) - Number(p?.costo ?? 0))).toFixed(2)}</span>
               </div>
             )}
           </div>
@@ -810,7 +811,7 @@ function ReducirClienteModal({ item, onClose }: { item: StockAliado; onClose: ()
             <select
               value={motivo}
               onChange={e => setMotivo(e.target.value)}
-              className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-2 text-[#F5F5DC] text-sm"
+              className="w-full bg-crm-soft border border-crm-line rounded px-3 py-2 text-crm-ink text-sm"
             >
               <option value="">— Elegir motivo —</option>
               <option value="Merma / vencimiento">Merma / vencimiento</option>
@@ -823,14 +824,14 @@ function ReducirClienteModal({ item, onClose }: { item: StockAliado; onClose: ()
         )}
 
         <div className="flex gap-2 justify-end pt-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-[#C0D1C6] hover:text-white">Cancelar</button>
+          <button onClick={onClose} className="px-4 py-2 text-sm text-crm-muted hover:text-crm-ink">Cancelar</button>
           <button
             onClick={submit}
             disabled={
               pending || esVenta === null || !cantidad || Number(cantidad) <= 0 || Number(cantidad) > disponible ||
               (esVenta === false && !motivo)
             }
-            className="px-4 py-2 bg-[#6FB04A] hover:bg-[#5a9a3a] text-white rounded text-sm font-semibold disabled:opacity-50"
+            className="px-4 py-2 bg-crm-action hover:bg-crm-action-hover text-white rounded text-sm font-semibold disabled:opacity-50"
           >
             {pending ? 'Guardando...' : (esVenta ? 'Registrar venta' : 'Ajustar')}
           </button>
@@ -859,9 +860,9 @@ function MovimientosTable({
   }
 
   return (
-    <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg overflow-hidden">
+    <div className="bg-crm-panel border border-crm-line rounded-lg overflow-hidden">
       <table className="w-full text-sm">
-        <thead className="bg-[#1a1007] text-[10px] uppercase tracking-widest text-[#C0D1C6]">
+        <thead className="bg-crm-soft text-[10px] uppercase tracking-widest text-crm-muted">
           <tr>
             <th className="text-left px-4 py-3">Fecha</th>
             <th className="text-left px-4 py-3">Ámbito</th>
@@ -873,31 +874,31 @@ function MovimientosTable({
             <th className="text-left px-4 py-3">Motivo</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#6E3F22]/20">
+        <tbody className="divide-y divide-crm-line">
           {movimientos.map(m => {
             const item = m.ingrediente_id
               ? nomIng[m.ingrediente_id]
               : m.producto_id
                 ? nomProd[m.producto_id]
                 : '—'
-            const opColor = m.operacion === 'venta' ? 'text-[#6FB04A]'
-              : m.operacion === 'merma' ? 'text-[#ef4444]'
-                : m.operacion === 'entrada' || m.operacion === 'restock' ? 'text-[#6FB04A]'
-                  : 'text-[#C0D1C6]'
+            const opColor = m.operacion === 'venta' ? 'text-crm-accent'
+              : m.operacion === 'merma' ? 'text-crm-danger'
+                : m.operacion === 'entrada' || m.operacion === 'restock' ? 'text-crm-accent'
+                  : 'text-crm-muted'
             return (
               <tr key={m.id}>
-                <td className="px-4 py-2.5 text-[#C0D1C6] text-xs whitespace-nowrap">
+                <td className="px-4 py-2.5 text-crm-muted text-xs whitespace-nowrap">
                   {new Date(m.fecha).toLocaleString('es-VE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                 </td>
-                <td className="px-4 py-2.5 text-[#C0D1C6] text-xs capitalize">{m.ambito.replace('-', ' ')}</td>
+                <td className="px-4 py-2.5 text-crm-muted text-xs capitalize">{m.ambito.replace('-', ' ')}</td>
                 <td className={`px-4 py-2.5 text-xs font-bold capitalize ${opColor}`}>{m.operacion}</td>
-                <td className="px-4 py-2.5 text-[#F5F5DC] text-sm">{item ?? '—'}</td>
-                <td className="px-4 py-2.5 text-[#C0D1C6] text-xs">{m.aliado_id ? nomAli[m.aliado_id] ?? '—' : '—'}</td>
-                <td className="px-4 py-2.5 text-right text-[#F5F5DC] font-bold">{Number(m.cantidad).toFixed(2)}</td>
-                <td className="px-4 py-2.5 text-right text-[#6E3F22] text-xs">
+                <td className="px-4 py-2.5 text-crm-ink text-sm">{item ?? '—'}</td>
+                <td className="px-4 py-2.5 text-crm-muted text-xs">{m.aliado_id ? nomAli[m.aliado_id] ?? '—' : '—'}</td>
+                <td className="px-4 py-2.5 text-right text-crm-ink font-bold">{Number(m.cantidad).toFixed(2)}</td>
+                <td className="px-4 py-2.5 text-right text-crm-muted text-xs">
                   {Number(m.cantidad_antes ?? 0).toFixed(0)} → {Number(m.cantidad_despues ?? 0).toFixed(0)}
                 </td>
-                <td className="px-4 py-2.5 text-[#C0D1C6] text-xs">{m.motivo ?? '—'}</td>
+                <td className="px-4 py-2.5 text-crm-muted text-xs">{m.motivo ?? '—'}</td>
               </tr>
             )
           })}
@@ -911,11 +912,11 @@ function MovimientosTable({
 
 function EmptyState({ msg, href, cta }: { msg: string; href?: string; cta?: string }) {
   return (
-    <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-12 text-center">
+    <div className="bg-crm-panel border border-crm-line rounded-lg p-12 text-center">
       <div className="text-4xl mb-3">📭</div>
-      <p className="text-[#6E3F22] text-sm mb-3">{msg}</p>
+      <p className="text-crm-muted text-sm mb-3">{msg}</p>
       {href && cta && (
-        <Link href={href} className="text-xs text-[#6FB04A] hover:underline">{cta} →</Link>
+        <Link href={href} className="text-xs text-crm-accent hover:underline">{cta} →</Link>
       )}
     </div>
   )
@@ -924,7 +925,7 @@ function EmptyState({ msg, href, cta }: { msg: string; href?: string; cta?: stri
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-[10px] uppercase tracking-widest text-[#C0D1C6] mb-1 block">{label}</span>
+      <span className="text-[10px] uppercase tracking-widest text-crm-muted mb-1 block">{label}</span>
       {children}
     </label>
   )
@@ -933,10 +934,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" onClick={onClose}>
-      <div className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded-lg max-w-lg w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#6E3F22]/40">
-          <h2 className="font-bebas text-lg tracking-widest text-[#F5F5DC]">{title}</h2>
-          <button onClick={onClose} className="text-[#C0D1C6] hover:text-white text-xl leading-none">×</button>
+      <div className="bg-crm-panel border border-crm-line rounded-lg max-w-lg w-full max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-crm-line">
+          <h2 className="font-bebas text-lg tracking-widest text-crm-ink">{title}</h2>
+          <button onClick={onClose} className="text-crm-muted hover:text-crm-ink text-xl leading-none">×</button>
         </div>
         <div className="p-5">{children}</div>
       </div>

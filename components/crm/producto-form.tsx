@@ -57,17 +57,17 @@ export default function ProductoForm({ producto }: { producto?: Producto }) {
         <Field label="Unidad de medida" name="unidad_medida" defaultValue={producto?.unidad_medida ?? ''} />
         <label className="flex items-center gap-2 mt-6">
           <input type="checkbox" name="activo" defaultChecked={producto?.activo ?? true} className="rounded" />
-          <span className="text-sm text-[#C0D1C6]">Producto activo</span>
+          <span className="text-sm text-crm-muted">Producto activo</span>
         </label>
       </div>
 
-      {error && <p className="text-red-400 text-sm bg-red-400/10 border border-red-400/20 rounded px-3 py-2">{error}</p>}
+      {error && <p className="text-crm-danger text-sm bg-red-400/10 border border-crm-danger/20 rounded px-3 py-2">{error}</p>}
 
       <div className="flex gap-2 pt-2">
         <button
           type="submit"
           disabled={pending}
-          className="bg-[#6FB04A] hover:bg-[#5d9a3d] disabled:opacity-60 text-white text-sm font-semibold uppercase tracking-wider px-5 py-2.5 rounded transition-colors"
+          className="bg-crm-action hover:bg-crm-action-hover disabled:opacity-60 text-white text-sm font-semibold uppercase tracking-wider px-5 py-2.5 rounded transition-colors"
         >
           {pending ? 'Guardando...' : producto ? 'Guardar cambios' : 'Crear producto'}
         </button>
@@ -82,10 +82,10 @@ function Field({
   label: string; name: string; type?: string; step?: string;
   defaultValue?: string | number | null; required?: boolean; textarea?: boolean;
 }) {
-  const cls = 'w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2 text-[#F5F5DC] text-sm placeholder-[#6E3F22] focus:outline-none focus:border-[#6FB04A] transition-colors'
+  const cls = 'w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2 text-crm-ink text-sm placeholder-crm-muted focus:outline-none focus:border-crm-accent transition-colors'
   return (
     <label className="block">
-      <span className="block text-[10px] font-bold text-[#6E3F22] uppercase tracking-wider mb-1">{label}</span>
+      <span className="block text-[10px] font-bold text-crm-muted uppercase tracking-wider mb-1">{label}</span>
       {textarea
         ? <textarea name={name} defaultValue={defaultValue ?? ''} rows={3} required={required} className={cls} />
         : <input type={type} step={step} name={name} defaultValue={defaultValue ?? ''} required={required} className={cls} />}

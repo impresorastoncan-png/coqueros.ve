@@ -165,17 +165,17 @@ export default function PresenciaCliente({ puntos }: { puntos: PuntoPresencia[] 
 
   if (error) {
     return (
-      <div className="bg-[#2a1a0e] border border-[#ef4444]/40 rounded-lg p-6">
-        <p className="text-[#ef4444] text-sm font-semibold mb-2">No se pudo cargar Google Maps</p>
-        <p className="text-[#C0D1C6] text-xs">{error}</p>
+      <div className="bg-crm-panel border border-crm-danger/40 rounded-lg p-6">
+        <p className="text-crm-danger text-sm font-semibold mb-2">No se pudo cargar Google Maps</p>
+        <p className="text-crm-muted text-xs">{error}</p>
       </div>
     )
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3 bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-3">
-        <div className="flex bg-[#1a1007] border border-[#6E3F22]/40 rounded-lg p-1 gap-1">
+      <div className="flex flex-wrap items-center gap-3 bg-crm-panel border border-crm-line rounded-lg p-3">
+        <div className="flex bg-crm-soft border border-crm-line rounded-lg p-1 gap-1">
           <ModoBtn active={modo === 'heatmap'} onClick={() => setModo('heatmap')}>🔥 Calor</ModoBtn>
           <ModoBtn active={modo === 'markers'} onClick={() => setModo('markers')}>📍 Puntos</ModoBtn>
           <ModoBtn active={modo === 'both'} onClick={() => setModo('both')}>Ambos</ModoBtn>
@@ -184,7 +184,7 @@ export default function PresenciaCliente({ puntos }: { puntos: PuntoPresencia[] 
         <select
           value={peso}
           onChange={e => setPeso(e.target.value as PesoTipo)}
-          className="bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-1.5 text-[#F5F5DC] text-xs"
+          className="bg-crm-soft border border-crm-line rounded px-3 py-1.5 text-crm-ink text-xs"
         >
           <option value="uniforme">Peso uniforme (nevera pesa +)</option>
           <option value="ventas">Peso por ventas del mes</option>
@@ -193,29 +193,29 @@ export default function PresenciaCliente({ puntos }: { puntos: PuntoPresencia[] 
         <select
           value={zonaFiltro}
           onChange={e => setZonaFiltro(e.target.value)}
-          className="bg-[#1a1007] border border-[#6E3F22]/60 rounded px-3 py-1.5 text-[#F5F5DC] text-xs"
+          className="bg-crm-soft border border-crm-line rounded px-3 py-1.5 text-crm-ink text-xs"
         >
           <option value="">Todas las zonas</option>
           {zonas.map(z => <option key={z} value={z}>{z}</option>)}
         </select>
 
-        <div className="ml-auto flex gap-4 text-xs text-[#C0D1C6]">
-          <span><span className="font-bold text-[#F5F5DC]">{stats.total}</span> puntos</span>
-          <span><span className="font-bold text-[#006994]">{stats.conNevera}</span> con nevera</span>
-          <span><span className="font-bold text-[#6FB04A]">${stats.totalVentas.toFixed(0)}</span> ventas mes</span>
+        <div className="ml-auto flex gap-4 text-xs text-crm-muted">
+          <span><span className="font-bold text-crm-ink">{stats.total}</span> puntos</span>
+          <span><span className="font-bold text-crm-info">{stats.conNevera}</span> con nevera</span>
+          <span><span className="font-bold text-crm-accent">${stats.totalVentas.toFixed(0)}</span> ventas mes</span>
         </div>
       </div>
 
       <div ref={containerRef} className="w-full rounded-lg" style={{ height: '65vh', minHeight: 450 }} />
 
       {puntos.length === 0 && (
-        <div className="bg-[#2a1a0e] border border-[#6E3F22]/40 rounded-lg p-6 text-center text-sm text-[#6E3F22]">
+        <div className="bg-crm-panel border border-crm-line rounded-lg p-6 text-center text-sm text-crm-muted">
           Todavía no hay aliados con presencia registrada (etapa &quot;Nevera colocada&quot; o &quot;Activo&quot;) con coordenadas.
-          <Link href="/crm/aliados" className="text-[#6FB04A] hover:underline ml-2">Ir a aliados →</Link>
+          <Link href="/crm/aliados" className="text-crm-accent hover:underline ml-2">Ir a aliados →</Link>
         </div>
       )}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-[#C0D1C6]">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-crm-muted">
         <LeyendaItem color="#006994" label="Nevera colocada" />
         <LeyendaItem color="#6FB04A" label="Aliado activo / calor bajo" />
         <LeyendaItem color="#FDC829" label="Calor medio" />
@@ -230,7 +230,7 @@ function ModoBtn({ active, onClick, children }: { active: boolean; onClick: () =
     <button
       onClick={onClick}
       className={`px-3 py-1 rounded text-xs font-semibold transition-colors ${
-        active ? 'bg-[#6FB04A] text-white' : 'text-[#C0D1C6] hover:text-white'
+        active ? 'bg-crm-action text-white' : 'text-crm-muted hover:text-crm-ink'
       }`}
     >
       {children}
@@ -240,7 +240,7 @@ function ModoBtn({ active, onClick, children }: { active: boolean; onClick: () =
 
 function LeyendaItem({ color, label }: { color: string; label: string }) {
   return (
-    <div className="flex items-center gap-2 bg-[#2a1a0e] border border-[#6E3F22]/40 rounded px-3 py-2">
+    <div className="flex items-center gap-2 bg-crm-panel border border-crm-line rounded px-3 py-2">
       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: color }} />
       <span>{label}</span>
     </div>

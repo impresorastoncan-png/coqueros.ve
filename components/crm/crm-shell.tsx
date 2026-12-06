@@ -1,64 +1,66 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { usePathname } from 'next/navigation'
-import Sidebar from './sidebar'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { obtenerDepartamentos } from '@/lib/crm-departamentos'
 
-export default function CrmShell({ children, userRol }: { children: React.ReactNode; userRol?: string | null }) {
-  const [open, setOpen] = useState(false)
+export default function CrmShell({ children, userRol, autenticado, temaInicial }: {
+  children: React.ReactNode; userRol?: string | null; autenticado: boolean; temaInicial: 'claro' | 'oscuro'
+}) {
+  const [tema, setTema] = useState(temaInicial)
   const pathname = usePathname()
+  const router = useRouter()
+  const oscuro = tema === 'oscuro'
+  const departamento = obtenerDepartamentos(userRol).find(item =>
+    pathname === `/crm/departamentos/${item.id}` ||
+    item.procesos.some(proceso => pathname === proceso.ruta || pathname.startsWith(proceso.ruta + '/')) ||
+    (item.id === 'comercial' && pathname.startsWith('/crm/notas/')))
+  const dentroDelDepartamento = departamento && pathname !== `/crm/departamentos/${departamento.id}`
 
-  // Cierra el drawer al cambiar de ruta (por si el link no llamó onNavigate)
-  useEffect(() => { setOpen(false) }, [pathname])
+  function cambiarTema() {
+    const siguiente = oscuro ? 'claro' : 'oscuro'
+    setTema(siguiente)
+    document.cookie = `crm-tema=${siguiente}; Path=/crm; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`
+  }
 
-  // Bloquea scroll del body cuando el drawer está abierto en móvil
-  useEffect(() => {
-    if (open) document.body.style.overflow = 'hidden'
-    else document.body.style.overflow = ''
-    return () => { document.body.style.overflow = '' }
-  }, [open])
+  async function cerrarSesion() {
+    const { error } = await createClient().auth.signOut()
+    if (error) return
+    router.replace('/crm/login')
+    router.refresh()
+  }
 
   return (
-    <div className="flex min-h-screen print:block print:min-h-0 print:bg-none bg-gradient-to-br from-[#FAF7F0] via-[#FAF7F0] to-[#F5F5DC]/50 font-sans">
-      {/* Topbar solo en móvil */}
-      <div className="print:hidden lg:hidden fixed top-0 inset-x-0 z-30 flex items-center gap-3 h-14 px-4 bg-white border-b border-[#E8DFCE]">
-        <button
-          onClick={() => setOpen(true)}
-          aria-label="Abrir menú"
-          className="w-11 h-11 flex items-center justify-center rounded-md text-[#2a1a0e] hover:bg-black/5 active:bg-black/10"
-        >
-          <span className="block w-5 h-0.5 bg-current relative before:content-[''] before:block before:absolute before:-top-1.5 before:w-5 before:h-0.5 before:bg-current after:content-[''] after:block after:absolute after:top-1.5 after:w-5 after:h-0.5 after:bg-current" />
-        </button>
-        <div className="flex items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/coquito.jpeg" alt="Coquito" className="w-7 h-7 rounded-full border border-[#FDC829]/60 object-contain bg-[#F5F5DC]" />
-          <span className="font-bebas tracking-widest text-[#2a1a0e] text-base">COQUEROS</span>
+    <div className="crm-tema min-h-screen font-sans" data-tema={tema}>
+      <header className="sticky top-0 z-30 border-b border-crm-line bg-crm-panel print:hidden">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8">
+          <Link href={autenticado ? '/crm' : '/crm/login'} className="flex min-h-10 items-center gap-2 font-bebas text-xl tracking-widest" aria-label="Coqueros CRM">
+            <Image src="/coquito.jpeg" alt="" width={34} height={34} className="rounded-full bg-white object-contain" />
+            COQUEROS
+          </Link>
+          <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+            <button type="button" onClick={cambiarTema} aria-pressed={oscuro} className="crm-control">
+              <span aria-hidden="true">☾</span> Tema oscuro
+            </button>
+            {autenticado && <button type="button" onClick={cerrarSesion} className="crm-control">Cerrar sesión</button>}
+          </div>
         </div>
-      </div>
-
-      {/* Drawer backdrop (móvil) */}
-      {open && (
-        <div
-          className="lg:hidden fixed inset-0 z-40 bg-black/40"
-          onClick={() => setOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Sidebar: fijo en desktop, drawer en móvil */}
-      <div
-        className={`
-          fixed inset-y-0 left-0 z-50 transform transition-transform duration-200
-          print:hidden lg:static lg:transform-none lg:translate-x-0
-          ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        `}
-      >
-        <Sidebar onNavigate={() => setOpen(false)} userRol={userRol ?? null} />
-      </div>
-
-      <main className="flex-1 overflow-auto pt-14 lg:pt-0 print:overflow-visible print:pt-0">
-        {children}
-      </main>
+        {autenticado && pathname !== '/crm' && (
+          <nav className="mx-auto flex max-w-[90rem] items-center gap-2 px-4 pb-2 text-sm sm:px-8" aria-label="Ubicación">
+            <Link href="/crm" className="font-semibold text-crm-accent hover:underline">Departamentos</Link>
+            {departamento && <>
+              <span className="text-crm-muted" aria-hidden="true">/</span>
+              {dentroDelDepartamento
+                ? <Link href={`/crm/departamentos/${departamento.id}`} className="font-semibold text-crm-accent hover:underline">{departamento.nombre}</Link>
+                : <span aria-current="page" className="text-crm-muted">{departamento.nombre}</span>}
+            </>}
+          </nav>
+        )}
+      </header>
+      <main>{children}</main>
     </div>
   )
 }

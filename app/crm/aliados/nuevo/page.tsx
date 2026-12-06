@@ -17,8 +17,8 @@ export default async function NuevoAliadoPage() {
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-6">
-        <h1 className="font-bebas text-3xl tracking-widest text-[#F5F5DC]">NUEVO ALIADO</h1>
-        <p className="text-[#C0D1C6] text-sm mt-0.5">Registra un nuevo aliado comercial B2B.</p>
+        <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">NUEVO ALIADO</h1>
+        <p className="text-crm-muted text-sm mt-0.5">Registra un nuevo aliado comercial B2B.</p>
       </div>
       <AliadoForm stages={stages ?? []} productos={productos ?? []} />
     </div>

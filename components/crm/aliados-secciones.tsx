@@ -1,160 +1,67 @@
-'use client'
-
-import { useState } from 'react'
 import Link from 'next/link'
 import { StageBadge, TipoBadge } from './badge'
-import type { Aliado } from '@/lib/types'
+import { MODELOS_NEGOCIO, type Aliado } from '@/lib/types'
 
 export interface GrupoProducto {
   key: string
-  productoId: string | null
   nombre: string
   aliados: Aliado[]
 }
 
-interface Props {
-  activos: GrupoProducto[]
-  potenciales: GrupoProducto[]
-}
-
-export default function AliadosSecciones({ activos, potenciales }: Props) {
-  const totalActivos = activos.reduce((s, g) => s + g.aliados.length, 0)
-  const totalPotenc  = potenciales.reduce((s, g) => s + g.aliados.length, 0)
-
+export default function AliadosSecciones({ activos, potenciales }: {
+  activos: Aliado[]; potenciales: GrupoProducto[]
+}) {
+  const totalPotenciales = potenciales.reduce((suma, grupo) => suma + grupo.aliados.length, 0)
   return (
     <div className="space-y-8">
-      <Seccion
-        titulo="Activos"
-        icono="✅"
-        total={totalActivos}
-        grupos={activos}
-        badgeColor="#6FB04A"
-        vacio="No hay aliados en etapa Activo o Nevera colocada con los filtros aplicados."
-        mostrarStage={false}
-      />
-      <Seccion
-        titulo="Potenciales"
-        icono="🌱"
-        total={totalPotenc}
-        grupos={potenciales}
-        badgeColor="#FDC829"
-        vacio="No hay aliados potenciales con los filtros aplicados."
-        mostrarStage
-      />
-    </div>
-  )
-}
+      <section aria-labelledby="aliados-activos">
+        <h2 id="aliados-activos" className="mb-3 text-xl font-bold">Activos <span className="text-sm font-semibold text-crm-muted">({activos.length})</span></h2>
+        {activos.length ? <Tarjetas aliados={activos} /> : <Vacio>No hay aliados activos con los filtros aplicados.</Vacio>}
+      </section>
 
-function Seccion({
-  titulo, icono, total, grupos, badgeColor, vacio, mostrarStage,
-}: {
-  titulo: string
-  icono: string
-  total: number
-  grupos: GrupoProducto[]
-  badgeColor: string
-  vacio: string
-  mostrarStage: boolean
-}) {
-  return (
-    <section>
-      <div className="flex items-baseline gap-3 mb-3">
-        <h2 className="font-bebas text-xl tracking-widest text-[#2a1a0e]">
-          {icono} {titulo.toUpperCase()}
-        </h2>
-        <span
-          className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded"
-          style={{ color: badgeColor, borderColor: `${badgeColor}55`, borderWidth: 1, backgroundColor: `${badgeColor}15` }}
-        >
-          {total} {total === 1 ? 'aliado' : 'aliados'}
-        </span>
-      </div>
-
-      {grupos.length === 0 ? (
-        <div className="bg-white/40 backdrop-blur-sm border border-dashed border-[#D4C9B0] rounded-2xl p-6 text-center text-[#a8815a] text-sm">
-          {vacio}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {grupos.map(g => (
-            <GrupoCard key={g.key} grupo={g} mostrarStage={mostrarStage} defaultOpen={g.aliados.length <= 10} />
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
-
-function GrupoCard({
-  grupo, mostrarStage, defaultOpen,
-}: {
-  grupo: GrupoProducto
-  mostrarStage: boolean
-  defaultOpen: boolean
-}) {
-  const [open, setOpen] = useState(defaultOpen)
-  const sinDefinir = grupo.productoId === null
-
-  return (
-    <div className="card-glass-dark overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-[#6FB04A]/10 transition-colors"
-      >
-        <div className="flex items-center gap-3">
-          <span className="text-lg">{sinDefinir ? '⚪' : '🥥'}</span>
-          <div className="text-left">
-            <div className={`text-sm font-semibold ${sinDefinir ? 'text-[#6E3F22]' : 'text-[#F5F5DC]'}`}>
-              {grupo.nombre}
-            </div>
-            <div className="text-[11px] text-[#6E3F22] mt-0.5">
-              {grupo.aliados.length} {grupo.aliados.length === 1 ? 'aliado' : 'aliados'}
-            </div>
+      <section aria-labelledby="aliados-potenciales">
+        <h2 id="aliados-potenciales" className="mb-3 text-xl font-bold">Potenciales <span className="text-sm font-semibold text-crm-muted">({totalPotenciales})</span></h2>
+        {potenciales.length ? (
+          <div className="space-y-3">
+            {potenciales.map(grupo => (
+              <details key={grupo.key} open={grupo.aliados.length <= 10} className="rounded-xl border border-crm-line bg-crm-panel">
+                <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-semibold">
+                  {grupo.nombre} <span className="ml-1 text-crm-muted">({grupo.aliados.length})</span>
+                </summary>
+                <div className="border-t border-crm-line bg-crm-canvas p-3"><Tarjetas aliados={grupo.aliados} /></div>
+              </details>
+            ))}
           </div>
-        </div>
-        <span className="text-[#6E3F22] text-lg leading-none">{open ? '−' : '+'}</span>
-      </button>
-
-      {open && (
-        <div className="border-t border-[#6E3F22]/40 overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-[#1a1007]">
-              <tr>
-                <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Nombre</th>
-                <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Tipo</th>
-                <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Zona</th>
-                {mostrarStage && (
-                  <th className="text-left px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Etapa</th>
-                )}
-                <th className="text-center px-4 py-2 text-[10px] font-bold text-[#6E3F22] uppercase tracking-widest">Nevera</th>
-              </tr>
-            </thead>
-            <tbody>
-              {grupo.aliados.map(a => (
-                <tr key={a.id} className="border-t border-[#6E3F22]/20 hover:bg-[#6FB04A]/5 transition-colors group">
-                  <td className="px-4 py-2.5">
-                    <Link href={`/crm/aliados/${a.id}`} className="font-semibold text-[#F5F5DC] group-hover:text-[#6FB04A] transition-colors">
-                      {a.nombre}
-                    </Link>
-                    {a.direccion && <div className="text-xs text-[#6E3F22] mt-0.5 truncate max-w-[240px]">{a.direccion}</div>}
-                  </td>
-                  <td className="px-4 py-2.5"><TipoBadge tipo={a.tipo} /></td>
-                  <td className="px-4 py-2.5 text-[#C0D1C6]">{a.zona ?? '—'}</td>
-                  {mostrarStage && (
-                    <td className="px-4 py-2.5">
-                      {a.pipeline_stage
-                        ? <StageBadge nombre={a.pipeline_stage.nombre} color={a.pipeline_stage.color} />
-                        : <span className="text-[#6E3F22]">—</span>}
-                    </td>
-                  )}
-                  <td className="px-4 py-2.5 text-center">{a.tiene_nevera ? '❄️' : <span className="text-[#6E3F22]">—</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+        ) : <Vacio>No hay aliados potenciales con los filtros aplicados.</Vacio>}
+      </section>
     </div>
   )
+}
+
+function Tarjetas({ aliados }: { aliados: Aliado[] }) {
+  return <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    {aliados.map(aliado => (
+      <li key={aliado.id} className="min-w-0">
+        <Link href={`/crm/aliados/${aliado.id}`} className="crm-tarjeta">
+          <h3 className="break-words text-lg font-bold">{aliado.nombre}</h3>
+          <div className="my-3 flex flex-wrap gap-2">
+            <TipoBadge tipo={aliado.tipo} />
+            {aliado.pipeline_stage && <StageBadge nombre={aliado.pipeline_stage.nombre} color={aliado.pipeline_stage.color} />}
+          </div>
+          {(aliado.zona || aliado.direccion) && <p className="mb-3 break-words text-sm text-crm-muted">{[aliado.zona, aliado.direccion].filter(Boolean).join(' · ')}</p>}
+          <dl className="mt-auto flex flex-wrap items-start justify-between gap-3 border-t border-crm-line pt-3 text-sm">
+            <div>
+              <dt className="text-crm-muted">Modelo de negocio</dt>
+              <dd className="font-semibold">{aliado.modelo_negocio ? MODELOS_NEGOCIO[aliado.modelo_negocio] : 'Sin definir'}</dd>
+            </div>
+            {aliado.tiene_nevera && <div><dt className="text-crm-muted">Nevera</dt><dd className="font-semibold">Colocada</dd></div>}
+          </dl>
+        </Link>
+      </li>
+    ))}
+  </ul>
+}
+
+function Vacio({ children }: { children: React.ReactNode }) {
+  return <p className="rounded-xl border border-dashed border-crm-line bg-crm-panel p-4 text-sm text-crm-muted">{children}</p>
 }

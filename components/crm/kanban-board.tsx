@@ -34,9 +34,9 @@ export default function KanbanBoard({ initialAliados, stages }: { initialAliados
               <div className="flex items-center justify-between mb-3 px-1">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full" style={{ backgroundColor: stage.color ?? '#6FB04A' }} />
-                  <span className="text-xs font-bold text-[#C0D1C6] uppercase tracking-wider">{stage.nombre}</span>
+                  <span className="text-xs font-bold text-crm-muted uppercase tracking-wider">{stage.nombre}</span>
                 </div>
-                <span className="text-xs text-[#6E3F22] font-semibold">{cards.length}</span>
+                <span className="text-xs text-crm-muted font-semibold">{cards.length}</span>
               </div>
 
               <Droppable droppableId={stage.id}>
@@ -44,7 +44,7 @@ export default function KanbanBoard({ initialAliados, stages }: { initialAliados
                   <div
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    className={`min-h-32 rounded-lg p-2 space-y-2 transition-colors ${snapshot.isDraggingOver ? 'bg-[#6FB04A]/10 border border-[#6FB04A]/30' : 'bg-[#2a1a0e]/60 border border-[#6E3F22]/20'}`}
+                    className={`min-h-32 rounded-lg p-2 space-y-2 transition-colors ${snapshot.isDraggingOver ? 'bg-crm-accent/10 border border-crm-accent/30' : 'bg-crm-panel border border-crm-line'}`}
                   >
                     {cards.map((aliado, index) => (
                       <Draggable key={aliado.id} draggableId={aliado.id} index={index}>
@@ -53,10 +53,10 @@ export default function KanbanBoard({ initialAliados, stages }: { initialAliados
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
-                            className={`bg-[#2a1a0e] border rounded-lg p-3 cursor-grab active:cursor-grabbing transition-shadow ${snapshot.isDragging ? 'shadow-lg shadow-black/40 border-[#6FB04A]/40 rotate-1' : 'border-[#6E3F22]/40 hover:border-[#6E3F22]/60'}`}
+                            className={`bg-crm-panel border rounded-lg p-3 cursor-grab active:cursor-grabbing transition-shadow ${snapshot.isDragging ? 'shadow-lg shadow-black/40 border-crm-accent/40 rotate-1' : 'border-crm-line hover:border-crm-line'}`}
                           >
                             <div className="flex items-start justify-between gap-1 mb-2">
-                              <Link href={`/crm/aliados/${aliado.id}`} className="text-sm font-semibold text-[#F5F5DC] hover:text-[#6FB04A] transition-colors line-clamp-2 leading-tight" onClick={e => e.stopPropagation()}>
+                              <Link href={`/crm/aliados/${aliado.id}`} className="text-sm font-semibold text-crm-ink hover:text-crm-accent transition-colors line-clamp-2 leading-tight" onClick={e => e.stopPropagation()}>
                                 {aliado.nombre}
                               </Link>
                               {aliado.tiene_nevera && <span className="text-base shrink-0" title="Nevera colocada">❄️</span>}
@@ -64,7 +64,7 @@ export default function KanbanBoard({ initialAliados, stages }: { initialAliados
                             <div className="flex flex-wrap gap-1">
                               <TipoBadge tipo={aliado.tipo} />
                               {aliado.zona && (
-                                <span className="text-[10px] text-[#6E3F22] bg-[#6E3F22]/10 border border-[#6E3F22]/20 px-1.5 py-0.5 rounded">
+                                <span className="text-[10px] text-crm-muted bg-[#6E3F22]/10 border border-crm-line px-1.5 py-0.5 rounded">
                                   {aliado.zona}
                                 </span>
                               )}

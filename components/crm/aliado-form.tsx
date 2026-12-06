@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { crearAliado, actualizarAliado } from '@/lib/actions/aliados'
-import type { Aliado, PipelineStage, Producto } from '@/lib/types'
+import { MODELOS_NEGOCIO, type Aliado, type ModeloNegocio, type PipelineStage, type Producto } from '@/lib/types'
 
 const TIPOS = ['cafetería', 'restaurante', 'gimnasio', 'pilates-yoga', 'market', 'otro'] as const
 const ZONAS = ['Chacao', 'Altamira', 'La Castellana', 'Los Palos Grandes', 'Las Mercedes', 'Otra']
@@ -23,6 +23,7 @@ export default function AliadoForm({
 
   const [form, setForm] = useState({
     nombre: aliado?.nombre ?? '',
+    modelo_negocio: aliado?.modelo_negocio ?? '',
     tipo: aliado?.tipo ?? 'cafetería',
     zona: aliado?.zona ?? '',
     direccion: aliado?.direccion ?? '',
@@ -51,6 +52,7 @@ export default function AliadoForm({
       try {
         const payload = {
           ...form,
+          modelo_negocio: form.modelo_negocio || null,
           lat: form.lat ? parseFloat(form.lat) : null,
           lng: form.lng ? parseFloat(form.lng) : null,
           // Producto principal solo aplica en Activo; producto de interés solo en potenciales.
@@ -73,44 +75,51 @@ export default function AliadoForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-xs font-semibold text-[#C0D1C6]">RIF
-          <input value={form.rif} onChange={e => set('rif', e.target.value)} placeholder="J-12345678-9" className="w-full rounded border border-[#6E3F22] bg-[#1a1007] px-3 py-2 text-sm text-[#F5F5DC]" />
+        <label className="grid gap-1 text-xs font-semibold text-crm-muted">RIF
+          <input value={form.rif} onChange={e => set('rif', e.target.value)} placeholder="J-12345678-9" className="w-full rounded border border-crm-line bg-crm-soft px-3 py-2 text-sm text-crm-ink" />
         </label>
-        <label className="grid gap-1 text-xs font-semibold text-[#C0D1C6]">Razón social
-          <input value={form.razon_social} onChange={e => set('razon_social', e.target.value)} className="w-full rounded border border-[#6E3F22] bg-[#1a1007] px-3 py-2 text-sm text-[#F5F5DC]" />
+        <label className="grid gap-1 text-xs font-semibold text-crm-muted">Razón social
+          <input value={form.razon_social} onChange={e => set('razon_social', e.target.value)} className="w-full rounded border border-crm-line bg-crm-soft px-3 py-2 text-sm text-crm-ink" />
+        </label>
+        <label className="grid gap-1 text-xs font-semibold text-crm-muted">Modelo de negocio
+          <select value={form.modelo_negocio} onChange={e => set('modelo_negocio', e.target.value as ModeloNegocio | '')}
+            className="w-full rounded border border-crm-line bg-crm-soft px-3 py-2 text-sm text-crm-ink">
+            <option value="">Sin definir</option>
+            {Object.entries(MODELOS_NEGOCIO).map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
+          </select>
         </label>
       </div>
       {/* Nombre */}
       <div>
-        <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">Nombre del local *</label>
+        <label className="block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5">Nombre del local *</label>
         <input
           required
           value={form.nombre}
           onChange={e => set('nombre', e.target.value)}
           placeholder="Ej. Café Altamira"
-          className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm placeholder-[#6E3F22] focus:outline-none focus:border-[#6FB04A] transition-colors"
+          className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm placeholder-crm-muted focus:outline-none focus:border-crm-accent transition-colors"
         />
       </div>
 
       {/* Tipo + Zona */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">Tipo *</label>
+          <label className="block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5">Tipo *</label>
           <select
             required
             value={form.tipo}
             onChange={e => set('tipo', e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm focus:outline-none focus:border-[#6FB04A] transition-colors"
+            className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             {TIPOS.map(t => <option key={t} value={t} className="capitalize">{t}</option>)}
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">Zona *</label>
+          <label className="block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5">Zona *</label>
           <select
             value={form.zona}
             onChange={e => set('zona', e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm focus:outline-none focus:border-[#6FB04A] transition-colors"
+            className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             <option value="">Seleccionar zona</option>
             {ZONAS.map(z => <option key={z} value={z}>{z}</option>)}
@@ -120,35 +129,35 @@ export default function AliadoForm({
 
       {/* Dirección */}
       <div>
-        <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">Dirección</label>
+        <label className="block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5">Dirección</label>
         <input
           value={form.direccion}
           onChange={e => set('direccion', e.target.value)}
           placeholder="Ej. Av. Altamira Sur, CC Líder, Local 12"
-          className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm placeholder-[#6E3F22] focus:outline-none focus:border-[#6FB04A] transition-colors"
+          className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm placeholder-crm-muted focus:outline-none focus:border-crm-accent transition-colors"
         />
       </div>
 
       {/* Coordenadas para el mapa */}
       <div>
-        <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">
-          Coordenadas GPS <span className="text-[#6E3F22] normal-case font-normal">(para el mapa de ruta)</span>
+        <label className="block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5">
+          Coordenadas GPS <span className="text-crm-muted normal-case font-normal">(para el mapa de ruta)</span>
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
             value={form.lat}
             onChange={e => set('lat', e.target.value)}
             placeholder="Latitud  ej. 10.4917"
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm placeholder-[#6E3F22] focus:outline-none focus:border-[#6FB04A] transition-colors font-mono"
+            className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm placeholder-crm-muted focus:outline-none focus:border-crm-accent transition-colors font-mono"
           />
           <input
             value={form.lng}
             onChange={e => set('lng', e.target.value)}
             placeholder="Longitud ej. -66.8513"
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm placeholder-[#6E3F22] focus:outline-none focus:border-[#6FB04A] transition-colors font-mono"
+            className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm placeholder-crm-muted focus:outline-none focus:border-crm-accent transition-colors font-mono"
           />
         </div>
-        <p className="text-[10px] text-[#6E3F22] mt-1">
+        <p className="text-[10px] text-crm-muted mt-1">
           Abre Google Maps, haz clic derecho sobre el local y copia las coordenadas.
         </p>
       </div>
@@ -156,11 +165,11 @@ export default function AliadoForm({
       {/* Stage + Nevera */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">Etapa del pipeline</label>
+          <label className="block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5">Etapa del pipeline</label>
           <select
             value={form.pipeline_stage_id}
             onChange={e => set('pipeline_stage_id', e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm focus:outline-none focus:border-[#6FB04A] transition-colors"
+            className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             {stages.map(s => <option key={s.id} value={s.id}>{s.nombre}</option>)}
           </select>
@@ -169,26 +178,26 @@ export default function AliadoForm({
           <label className="flex items-center gap-3 cursor-pointer">
             <div
               onClick={() => set('tiene_nevera', !form.tiene_nevera)}
-              className={`w-10 h-6 rounded-full transition-colors flex items-center ${form.tiene_nevera ? 'bg-[#6FB04A]' : 'bg-[#6E3F22]/60'}`}
+              className={`w-10 h-6 rounded-full transition-colors flex items-center ${form.tiene_nevera ? 'bg-crm-action' : 'bg-[#6E3F22]/60'}`}
             >
               <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform mx-1 ${form.tiene_nevera ? 'translate-x-4' : 'translate-x-0'}`} />
             </div>
-            <span className="text-sm text-[#C0D1C6]">Nevera colocada</span>
+            <span className="text-sm text-crm-muted">Nevera colocada</span>
           </label>
         </div>
       </div>
 
       {/* Producto principal — solo si el aliado está en etapa Activo */}
       {esActivo && (
-        <div className="bg-[#6FB04A]/5 border border-[#6FB04A]/30 rounded-md p-3">
-          <label className="block text-xs font-semibold text-[#6FB04A] uppercase tracking-wider mb-1.5">
+        <div className="bg-crm-accent/5 border border-crm-accent/30 rounded-md p-3">
+          <label className="block text-xs font-semibold text-crm-accent uppercase tracking-wider mb-1.5">
             Producto principal de la alianza
-            <span className="text-[#6E3F22] normal-case font-normal ml-1">(SKU insignia del aliado activo)</span>
+            <span className="text-crm-muted normal-case font-normal ml-1">(SKU insignia del aliado activo)</span>
           </label>
           <select
             value={form.producto_principal_id}
             onChange={e => set('producto_principal_id', e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm focus:outline-none focus:border-[#6FB04A] transition-colors"
+            className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             <option value="">— Sin definir —</option>
             {productos.map(p => (
@@ -202,15 +211,15 @@ export default function AliadoForm({
 
       {/* Producto de interés — solo si el aliado NO está en etapa Activo */}
       {!esActivo && (
-        <div className="bg-[#FDC829]/5 border border-[#FDC829]/30 rounded-md p-3">
-          <label className="block text-xs font-semibold text-[#FDC829] uppercase tracking-wider mb-1.5">
+        <div className="bg-crm-warning/5 border border-crm-warning/30 rounded-md p-3">
+          <label className="block text-xs font-semibold text-crm-warning uppercase tracking-wider mb-1.5">
             Producto de interés
-            <span className="text-[#6E3F22] normal-case font-normal ml-1">(SKU que el prospecto quiere probar / vender)</span>
+            <span className="text-crm-muted normal-case font-normal ml-1">(SKU que el prospecto quiere probar / vender)</span>
           </label>
           <select
             value={form.producto_interes_id}
             onChange={e => set('producto_interes_id', e.target.value)}
-            className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm focus:outline-none focus:border-[#6FB04A] transition-colors"
+            className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors"
           >
             <option value="">— Sin definir —</option>
             {productos.map(p => (
@@ -219,7 +228,7 @@ export default function AliadoForm({
               </option>
             ))}
           </select>
-          <p className="text-[10px] text-[#6E3F22] mt-1">
+          <p className="text-[10px] text-crm-muted mt-1">
             Al pasar a etapa Activo, define el producto principal manualmente.
           </p>
         </div>
@@ -227,32 +236,32 @@ export default function AliadoForm({
 
       {/* Notas */}
       <div>
-        <label className="block text-xs font-semibold text-[#C0D1C6] uppercase tracking-wider mb-1.5">Notas internas</label>
+        <label className="block text-xs font-semibold text-crm-muted uppercase tracking-wider mb-1.5">Notas internas</label>
         <textarea
           value={form.notas}
           onChange={e => set('notas', e.target.value)}
           rows={3}
           placeholder="Horarios de entrega, persona de contacto preferida, observaciones..."
-          className="w-full bg-[#1a1007] border border-[#6E3F22]/60 rounded-md px-3 py-2.5 text-[#F5F5DC] text-sm placeholder-[#6E3F22] focus:outline-none focus:border-[#6FB04A] transition-colors resize-none"
+          className="w-full bg-crm-soft border border-crm-line rounded-md px-3 py-2.5 text-crm-ink text-sm placeholder-crm-muted focus:outline-none focus:border-crm-accent transition-colors resize-none"
         />
       </div>
 
       {error && (
-        <p className="text-red-400 text-sm bg-red-400/10 border border-red-400/20 rounded-md px-3 py-2">{error}</p>
+        <p className="text-crm-danger text-sm bg-red-400/10 border border-crm-danger/20 rounded-md px-3 py-2">{error}</p>
       )}
 
       <div className="flex gap-3 pt-2">
         <button
           type="submit"
           disabled={pending}
-          className="bg-[#6FB04A] hover:bg-[#5d9a3d] disabled:opacity-60 text-white font-semibold text-sm tracking-wider uppercase px-6 py-2.5 rounded-md transition-colors"
+          className="bg-crm-action hover:bg-crm-action-hover disabled:opacity-60 text-white font-semibold text-sm tracking-wider uppercase px-6 py-2.5 rounded-md transition-colors"
         >
           {pending ? 'Guardando...' : aliado ? 'Guardar cambios' : 'Crear aliado'}
         </button>
         <button
           type="button"
           onClick={() => router.back()}
-          className="text-[#C0D1C6] hover:text-white border border-[#6E3F22]/60 hover:border-[#6E3F22] text-sm font-medium px-6 py-2.5 rounded-md transition-colors"
+          className="text-crm-muted hover:text-crm-ink border border-crm-line hover:border-crm-line text-sm font-medium px-6 py-2.5 rounded-md transition-colors"
         >
           Cancelar
         </button>

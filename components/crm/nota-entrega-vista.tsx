@@ -45,7 +45,7 @@ export default function NotaEntregaVista({ nota, items, venta }: {
   }
 
   return (
-    <div className="mx-auto max-w-[230mm] p-3 text-[#442917] sm:p-6 print:max-w-none print:p-0">
+    <div className="mx-auto max-w-[230mm] p-3 text-crm-ink sm:p-6 print:max-w-none print:p-0">
       <div className="mb-5 flex flex-wrap gap-2 print:hidden">
         <Link href="/crm/consignaciones" className={secundario}>← Volver</Link>
         <button type="button" className={boton} onClick={() => window.print()}>Imprimir / Guardar PDF</button>
@@ -140,7 +140,7 @@ export default function NotaEntregaVista({ nota, items, venta }: {
       {modal === 'cobro' && venta && <ModalCobro venta={venta} cerrar={() => setModal(undefined)} />}
       {modal === 'anular' && <ModalOperacion titulo="Anular nota de entrega" cerrar={() => { if (!ocupado) setModal(undefined) }}>
         <p className="mb-4">Se marcará la nota #{numero} como anulada. Esta acción solo cambia el estado del documento.</p>
-        {error && <p role="alert" className="mb-3 text-red-800">{error}</p>}
+        {error && <p role="alert" className="mb-3 text-crm-danger">{error}</p>}
         <button className={boton} onClick={anular} disabled={ocupado}>{ocupado ? 'Anulando…' : 'Confirmar anulación'}</button>
       </ModalOperacion>}
     </div>
@@ -230,7 +230,7 @@ function Firma({ notaId, cerrar }: { notaId: string; cerrar: () => void }) {
           firmado.current = false
         }}>Limpiar firma</button>
       </fieldset>
-      {error && <p role="alert" className="text-red-800">{error}</p>}
+      {error && <p role="alert" className="text-crm-danger">{error}</p>}
       <button className={boton} disabled={ocupado}>{ocupado ? 'Guardando…' : 'Guardar recepción'}</button>
     </form>
   </ModalOperacion>

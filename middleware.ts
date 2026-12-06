@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
 
   if (user && path === '/crm/login') {
     const url = request.nextUrl.clone()
-    url.pathname = '/crm/dashboard'
+    url.pathname = '/crm'
     return NextResponse.redirect(url)
   }
 

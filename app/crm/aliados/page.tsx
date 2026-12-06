@@ -28,7 +28,6 @@ export default async function AliadosPage({
     .select(`
       *,
       pipeline_stage:pipeline_stages(id, nombre, color),
-      producto_principal:productos!producto_principal_id(id, nombre, presentacion),
       producto_interes:productos!producto_interes_id(id, nombre, presentacion)
     `)
     .eq('activo', true)
@@ -50,7 +49,6 @@ export default async function AliadosPage({
   const activos     = aliados.filter(a => a.pipeline_stage && STAGES_ACTIVAS.has(a.pipeline_stage.nombre))
   const potenciales = aliados.filter(a => !a.pipeline_stage || !STAGES_ACTIVAS.has(a.pipeline_stage.nombre))
 
-  const gruposActivos     = agruparPorProducto(activos,     a => a.producto_principal ?? null)
   const gruposPotenciales = agruparPorProducto(potenciales, a => a.producto_interes   ?? null)
 
   return (
@@ -58,8 +56,8 @@ export default async function AliadosPage({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-bebas text-3xl tracking-widest text-[#2a1a0e]">ALIADOS</h1>
-          <p className="text-[#6E3F22] text-sm mt-0.5">
+          <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">ALIADOS</h1>
+          <p className="text-crm-muted text-sm mt-0.5">
             {activos.length} activos · {potenciales.length} potenciales
           </p>
         </div>
@@ -71,7 +69,7 @@ export default async function AliadosPage({
           <ExportButton aliados={aliados as never} />
           <Link
             href="/crm/aliados/nuevo"
-            className="flex items-center gap-2 bg-[#6FB04A] hover:bg-[#5d9a3d] text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors"
+            className="flex items-center gap-2 bg-crm-action hover:bg-crm-action-hover text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors"
           >
             + Nuevo aliado
           </Link>
@@ -84,33 +82,33 @@ export default async function AliadosPage({
           name="q"
           defaultValue={q}
           placeholder="Buscar por nombre..."
-          className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded-md px-3 py-2 text-[#F5F5DC] text-sm placeholder-[#6E3F22] focus:outline-none focus:border-[#6FB04A] w-48 transition-colors"
+          className="bg-crm-panel border border-crm-line rounded-md px-3 py-2 text-crm-ink text-sm placeholder-crm-muted focus:outline-none focus:border-crm-accent w-48 transition-colors"
         />
-        <select name="zona" defaultValue={zona ?? ''} className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded-md px-3 py-2 text-[#F5F5DC] text-sm focus:outline-none focus:border-[#6FB04A] transition-colors">
+        <select name="zona" defaultValue={zona ?? ''} className="bg-crm-panel border border-crm-line rounded-md px-3 py-2 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors">
           <option value="">Todas las zonas</option>
           {zonas.map(z => <option key={z} value={z}>{z}</option>)}
         </select>
-        <select name="tipo" defaultValue={tipo ?? ''} className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded-md px-3 py-2 text-[#F5F5DC] text-sm focus:outline-none focus:border-[#6FB04A] transition-colors">
+        <select name="tipo" defaultValue={tipo ?? ''} className="bg-crm-panel border border-crm-line rounded-md px-3 py-2 text-crm-ink text-sm focus:outline-none focus:border-crm-accent transition-colors">
           <option value="">Todos los tipos</option>
           {tipos.map(t => <option key={t} value={t} className="capitalize">{t}</option>)}
         </select>
-        <button type="submit" className="bg-[#6FB04A]/20 hover:bg-[#6FB04A]/30 text-[#6FB04A] border border-[#6FB04A]/30 text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors">
+        <button type="submit" className="bg-crm-accent/20 hover:bg-crm-accent/30 text-crm-accent border border-crm-accent/30 text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors">
           Filtrar
         </button>
         {(zona || tipo || q) && (
-          <Link href="/crm/aliados" className="text-[#6E3F22] hover:text-[#C0D1C6] text-xs py-2 transition-colors">
+          <Link href="/crm/aliados" className="text-crm-muted hover:text-crm-muted text-xs py-2 transition-colors">
             Limpiar
           </Link>
         )}
       </form>
 
       {aliados.length === 0 ? (
-        <div className="bg-white/40 backdrop-blur-sm border border-dashed border-[#D4C9B0] rounded-2xl p-12 text-center text-[#a8815a]">
+        <div className="bg-crm-panel backdrop-blur-sm border border-dashed border-crm-line rounded-2xl p-12 text-center text-crm-muted">
           No hay aliados con los filtros aplicados.{' '}
-          <Link href="/crm/aliados/nuevo" className="text-[#6FB04A] hover:underline">Crear el primero</Link>
+          <Link href="/crm/aliados/nuevo" className="text-crm-accent hover:underline">Crear el primero</Link>
         </div>
       ) : (
-        <AliadosSecciones activos={gruposActivos} potenciales={gruposPotenciales} />
+        <AliadosSecciones activos={activos} potenciales={gruposPotenciales} />
       )}
     </div>
   )
@@ -129,8 +127,7 @@ function agruparPorProducto(
     if (!map.has(key)) {
       map.set(key, {
         key,
-        productoId: p?.id ?? null,
-        nombre: p ? `${p.nombre} · ${p.presentacion}` : 'Sin producto definido',
+        nombre: p ? `${p.nombre} · ${p.presentacion}` : 'Sin producto de interés',
         aliados: [],
       })
     }

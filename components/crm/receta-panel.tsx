@@ -43,21 +43,21 @@ export default function RecetaPanel({ productoId, receta, ingredientes }: Props)
     <div>
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="font-bebas text-lg tracking-widest text-[#F5F5DC]">RECETA</h3>
-          <p className="text-xs text-[#C0D1C6] mt-0.5">Costo estimado por unidad: <span className="text-[#6FB04A] font-semibold">${costoTotal.toFixed(4)}</span></p>
+          <h3 className="font-bebas text-lg tracking-widest text-crm-ink">RECETA</h3>
+          <p className="text-xs text-crm-muted mt-0.5">Costo estimado por unidad: <span className="text-crm-accent font-semibold">${costoTotal.toFixed(4)}</span></p>
         </div>
         <button
           onClick={() => setShowForm(v => !v)}
-          className="text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded bg-[#6FB04A]/20 text-[#6FB04A] border border-[#6FB04A]/30 hover:bg-[#6FB04A]/30 transition-colors"
+          className="text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded bg-crm-accent/20 text-crm-accent border border-crm-accent/30 hover:bg-crm-accent/30 transition-colors"
         >
           {showForm ? 'Cancelar' : '+ Ingrediente'}
         </button>
       </div>
 
       {showForm && (
-        <form onSubmit={handleAdd} className="mb-4 bg-[#1a1007] border border-[#6E3F22]/40 rounded p-3 space-y-3">
+        <form onSubmit={handleAdd} className="mb-4 bg-crm-soft border border-crm-line rounded p-3 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select name="ingrediente_id" required className="col-span-2 bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]">
+            <select name="ingrediente_id" required className="col-span-2 bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink">
               <option value="">Elige un ingrediente...</option>
               {ingredientes.map(i => (
                 <option key={i.id} value={i.id}>
@@ -65,35 +65,35 @@ export default function RecetaPanel({ productoId, receta, ingredientes }: Props)
                 </option>
               ))}
             </select>
-            <input name="cantidad" type="number" step="0.0001" required placeholder="Cantidad" className="bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
+            <input name="cantidad" type="number" step="0.0001" required placeholder="Cantidad" className="bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
           </div>
-          <input name="notas" placeholder="Notas (opcional)" className="w-full bg-[#2a1a0e] border border-[#6E3F22]/60 rounded px-3 py-2 text-sm text-[#F5F5DC]" />
-          <button type="submit" disabled={pending} className="bg-[#6FB04A] hover:bg-[#5d9a3d] text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors disabled:opacity-60">
+          <input name="notas" placeholder="Notas (opcional)" className="w-full bg-crm-panel border border-crm-line rounded px-3 py-2 text-sm text-crm-ink" />
+          <button type="submit" disabled={pending} className="bg-crm-action hover:bg-crm-action-hover text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded transition-colors disabled:opacity-60">
             {pending ? 'Agregando...' : 'Agregar'}
           </button>
         </form>
       )}
 
       {receta.length === 0 ? (
-        <p className="text-sm text-[#6E3F22] italic py-4">Sin ingredientes registrados. Agrega el primero para calcular el costo.</p>
+        <p className="text-sm text-crm-muted italic py-4">Sin ingredientes registrados. Agrega el primero para calcular el costo.</p>
       ) : (
         <div className="space-y-1.5">
           {receta.map(r => {
             const ing = r.ingrediente
             const subtotal = (ing?.costo_unitario ?? 0) * Number(r.cantidad)
             return (
-              <div key={r.id} className="flex items-center gap-3 bg-[#1a1007] border border-[#6E3F22]/40 rounded px-3 py-2 group">
+              <div key={r.id} className="flex items-center gap-3 bg-crm-soft border border-crm-line rounded px-3 py-2 group">
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-semibold text-[#F5F5DC] truncate">{ing?.nombre ?? '—'}</div>
-                  {r.notas && <div className="text-xs text-[#6E3F22] truncate">{r.notas}</div>}
+                  <div className="text-sm font-semibold text-crm-ink truncate">{ing?.nombre ?? '—'}</div>
+                  {r.notas && <div className="text-xs text-crm-muted truncate">{r.notas}</div>}
                 </div>
                 <div className="text-right">
-                  <div className="text-sm text-[#C0D1C6]">{r.cantidad} {ing?.unidad ?? ''}</div>
-                  <div className="text-xs text-[#6FB04A]">${subtotal.toFixed(4)}</div>
+                  <div className="text-sm text-crm-muted">{r.cantidad} {ing?.unidad ?? ''}</div>
+                  <div className="text-xs text-crm-accent">${subtotal.toFixed(4)}</div>
                 </div>
                 <button
                   onClick={() => handleDelete(r.id)}
-                  className="text-red-400/60 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity text-lg leading-none"
+                  className="text-crm-danger hover:text-crm-danger opacity-0 group-hover:opacity-100 transition-opacity text-lg leading-none"
                   aria-label="Eliminar"
                 >
                   ×

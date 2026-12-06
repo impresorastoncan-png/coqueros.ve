@@ -5,16 +5,16 @@ import { registrarCobroVenta } from '@/lib/actions/consignaciones'
 import { dinero, fechaLocal, metodosPago, saldoVenta } from '@/lib/consignaciones'
 import type { MetodoPago, Venta } from '@/lib/types'
 
-export const boton = 'inline-flex min-h-11 items-center justify-center rounded-lg bg-[#2d6427] px-4 py-2 text-sm font-semibold text-white hover:bg-[#245021] disabled:opacity-50'
-export const secundario = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-[#d8c6af] bg-white px-3 py-2 text-sm font-semibold text-[#6E3F22] hover:bg-[#FAF7F0] disabled:opacity-50'
-export const campo = 'mt-1 min-h-11 w-full rounded-lg border border-[#d8c6af] bg-white px-3 py-2 text-base text-[#442917]'
+export const boton = 'inline-flex min-h-11 items-center justify-center rounded-lg bg-crm-action px-4 py-2 text-sm font-semibold text-white hover:bg-crm-action-hover disabled:opacity-50'
+export const secundario = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-crm-line bg-crm-panel px-3 py-2 text-sm font-semibold text-crm-muted hover:bg-crm-canvas disabled:opacity-50'
+export const campo = 'mt-1 min-h-11 w-full rounded-lg border border-crm-line bg-crm-panel px-3 py-2 text-base text-crm-ink'
 
 export function ModalOperacion({ titulo, cerrar, children }: { titulo: string; cerrar: () => void; children: ReactNode }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   return (
     <dialog ref={elemento => { dialogo.current = elemento; if (elemento && !elemento.open) elemento.showModal() }}
       onCancel={e => { e.preventDefault(); cerrar() }} aria-label={titulo}
-      className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl bg-[#FAF7F0] p-4 text-[#442917] shadow-xl backdrop:bg-black/50 sm:p-6 print:hidden">
+      className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl bg-crm-canvas p-4 text-crm-ink shadow-xl backdrop:bg-black/50 sm:p-6 print:hidden">
       <div className="mb-4 flex items-center justify-between gap-2">
         <h2 className="text-xl font-bold">{titulo}</h2>
         <button type="button" className={secundario} onClick={cerrar}>Cerrar</button>
@@ -79,7 +79,7 @@ export function ModalCobro({ venta, cerrar }: {
             <input className={campo} name="referencia" maxLength={160} />
           </label>
         </fieldset>
-        {error && <p role="alert" className="text-red-800">{error}</p>}
+        {error && <p role="alert" className="text-crm-danger">{error}</p>}
         <button className={boton} disabled={ocupado}>{ocupado ? 'Registrando…' : 'Guardar cobro'}</button>
       </form>
     </ModalOperacion>

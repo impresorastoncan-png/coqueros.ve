@@ -61,8 +61,8 @@ export default async function PresenciaPage() {
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-6">
-        <h1 className="font-bebas text-3xl tracking-widest text-[#F5F5DC]">PRESENCIA COQUEROS</h1>
-        <p className="text-[#C0D1C6] text-sm mt-0.5">Zonas de calor donde el mercado puede encontrar nuestros productos.</p>
+        <h1 className="font-bebas text-3xl tracking-widest text-crm-ink">PRESENCIA COQUEROS</h1>
+        <p className="text-crm-muted text-sm mt-0.5">Zonas de calor donde el mercado puede encontrar nuestros productos.</p>
       </div>
 
       <PresenciaCliente puntos={puntos} />
