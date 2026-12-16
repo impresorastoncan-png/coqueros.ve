@@ -15,6 +15,7 @@ const departamentos = [
     { ruta: '/crm/caja', nombre: 'Caja', descripcion: 'Revisa el saldo y registra movimientos de caja.', soloAdmin: true },
   ] },
   { id: 'marketing', nombre: 'Mercadeo', descripcion: 'Material de marca y presencia en Caracas.', icono: '📣', procesos: [
+    { ruta: '/crm/contenido', nombre: 'Estudio de contenido', descripcion: 'Genera imágenes, animaciones y locuciones para Coqueros.' },
     { ruta: '/crm/publicidad', nombre: 'Publicidad', descripcion: 'Consulta y administra el material promocional.' },
     { ruta: '/crm/presencia', nombre: 'Presencia', descripcion: 'Explora los puntos de venta en el mapa.' },
   ] },
