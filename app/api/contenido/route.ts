@@ -61,6 +61,42 @@ function archivo(bytes: Buffer | ArrayBuffer, tipo: string) {
   return new Response(new Uint8Array(bytes), { headers: { 'Content-Type': tipo, 'Cache-Control': 'no-store' } })
 }
 
+async function vozGemini(guion: string) {
+  const res = await proveedor(
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',
+    'Gemini',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave('GEMINI_IMAGE_API_KEY') },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Lee únicamente el siguiente guion, con voz femenina alegre, natural y ágil, en español latino.\n${guion}` }] }],
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Leda' } } } },
+      }),
+    },
+  )
+  const data = await res.json()
+  const audio = data.candidates?.[0]?.content?.parts?.find((parte: { inlineData?: unknown }) => parte.inlineData)?.inlineData
+  if (!audio?.data || !/^audio\/(?:L16|pcm)/i.test(audio.mimeType ?? '')) {
+    throw new ErrorContenido('Gemini no devolvió una locución válida.', 502)
+  }
+  const pcm = Buffer.from(audio.data, 'base64')
+  const frecuencia = Number(/rate=(\d+)/i.exec(audio.mimeType)?.[1] ?? 24000)
+  const cabecera = Buffer.alloc(44)
+  cabecera.write('RIFF', 0)
+  cabecera.writeUInt32LE(36 + pcm.length, 4)
+  cabecera.write('WAVEfmt ', 8)
+  cabecera.writeUInt32LE(16, 16)
+  cabecera.writeUInt16LE(1, 20)
+  cabecera.writeUInt16LE(1, 22)
+  cabecera.writeUInt32LE(frecuencia, 24)
+  cabecera.writeUInt32LE(frecuencia * 2, 28)
+  cabecera.writeUInt16LE(2, 32)
+  cabecera.writeUInt16LE(16, 34)
+  cabecera.write('data', 36)
+  cabecera.writeUInt32LE(pcm.length, 40)
+  return archivo(Buffer.concat([cabecera, pcm]), 'audio/wav')
+}
+
 export async function POST(req: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -97,13 +133,15 @@ export async function POST(req: Request) {
     }
 
     if (accion === 'voz') {
+      const guion = texto(form, 'guion', 600)
+      if (!form.get('voz')) return await vozGemini(guion)
       const apiKey = clave('ELEVENLABS_API_KEY')
       const voz = texto(form, 'voz', 80)
       if (!/^[a-zA-Z0-9_-]+$/.test(voz)) throw new ErrorContenido('Revisa el ID de la voz de ElevenLabs.', 400)
       const res = await proveedor(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, 'ElevenLabs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'xi-api-key': apiKey },
-        body: JSON.stringify({ text: texto(form, 'guion', 600), model_id: 'eleven_multilingual_v2' }),
+        body: JSON.stringify({ text: guion, model_id: 'eleven_multilingual_v2' }),
       })
       return archivo(await res.arrayBuffer(), 'audio/mpeg')
     }
@@ -136,7 +174,8 @@ export async function POST(req: Request) {
     const trabajo = await (await proveedor(`${baseVideo}/higgsfield/cinema-studio/4.0`, 'Higgsfield', {
       method: 'POST', headers,
       body: JSON.stringify({
-        prompt, image_urls: [urlHttps(subida.public_url)], duration: 5, aspect_ratio: '9:16',
+        prompt: `Respeta la identidad de Coqueros y conserva los elementos de marca visibles en la referencia. Mantén movimiento hasta el último fotograma. Evita texto nuevo en el video. Dirección de la toma: ${prompt}`,
+        image_urls: [urlHttps(subida.public_url)], duration: 5, aspect_ratio: '9:16',
         resolution: '720p', generate_audio: false,
       }),
     })).json()
