@@ -36,6 +36,7 @@ export default function VentaFormModal({ fecha, productos, aliados, onClose, onS
   const [aliadoId, setAliadoId] = useState('')
   const [metodoPago, setMetodoPago] = useState('efectivo-usd')
   const [notas, setNotas] = useState('')
+  const [aplicaIva, setAplicaIva] = useState(true)
   const [lineas, setLineas] = useState<Linea[]>([nuevaLinea()])
 
   function nuevaLinea(): Linea {
@@ -63,16 +64,21 @@ export default function VentaFormModal({ fecha, productos, aliados, onClose, onS
     })
   }
 
-  const totalMonto = lineas.reduce((a, l) => a + (Number(l.cantidad) * Number(l.precio_unit)), 0)
-  const totalCosto = lineas.reduce((a, l) => a + (Number(l.cantidad) * Number(l.costo_unit)), 0)
-  const ganancia   = totalMonto - totalCosto
+  const lineasValidas = lineas.filter(l => l.cantidad > 0 && (l.producto_id || l.descripcion.trim()))
+  const importeEnCentavos = (cantidad: number, precio: number) =>
+    Math.round(Math.round(cantidad * 100) * Math.round(precio * 100) / 100)
+  const baseCentavos = lineasValidas.reduce((a, l) => a + importeEnCentavos(l.cantidad, l.precio_unit), 0)
+  const subtotal = baseCentavos / 100
+  const iva = aplicaIva ? Math.round(baseCentavos * 16 / 100) / 100 : 0
+  const totalMonto = subtotal + iva
+  const totalCosto = lineasValidas.reduce((a, l) => a + importeEnCentavos(l.cantidad, l.costo_unit), 0) / 100
+  const ganancia = subtotal - totalCosto
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
 
-    const items = lineas
-      .filter(l => l.cantidad > 0 && (l.producto_id || l.descripcion.trim()))
+    const items = lineasValidas
       .map(l => ({
         producto_id: l.producto_id || null,
         descripcion: l.producto_id ? null : l.descripcion.trim(),
@@ -93,6 +99,7 @@ export default function VentaFormModal({ fecha, productos, aliados, onClose, onS
           aliado_id:   aliadoId || null,
           metodo_pago: metodoPago,
           notas:       notas.trim() || null,
+          aplica_iva:  aplicaIva,
           items,
         })
         onSaved()
@@ -192,6 +199,14 @@ export default function VentaFormModal({ fecha, productos, aliados, onClose, onS
           </div>
 
           {/* Totales */}
+          <label className="flex items-center gap-2 text-sm font-semibold text-crm-ink">
+            <input type="checkbox" checked={aplicaIva} onChange={e => setAplicaIva(e.target.checked)} />
+            Aplicar IVA (16 %)
+          </label>
+          <dl className="grid grid-cols-2 gap-2 text-sm">
+            <dt>Subtotal sin IVA</dt><dd className="text-right font-semibold">${subtotal.toFixed(2)}</dd>
+            <dt>{aplicaIva ? 'IVA (16 %)' : 'IVA'}</dt><dd className="text-right font-semibold">${iva.toFixed(2)}</dd>
+          </dl>
           <div className="bg-crm-canvas border border-crm-line rounded p-3 grid grid-cols-3 gap-2 text-center">
             <div>
               <div className="text-[10px] font-bold text-crm-muted uppercase tracking-wider">Total venta</div>

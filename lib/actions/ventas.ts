@@ -16,39 +16,24 @@ export async function createVenta(input: {
   aliado_id?: string | null
   metodo_pago?: string | null
   notas?: string | null
+  aplica_iva?: boolean
   items: ItemInput[]
 }) {
   const supabase = await createClient()
 
-  const { data: venta, error: vErr } = await supabase
-    .from('ventas')
-    .insert({
-      fecha:       input.fecha,
-      aliado_id:   input.aliado_id ?? null,
-      metodo_pago: input.metodo_pago ?? null,
-      notas:       input.notas ?? null,
-    })
-    .select('id')
-    .single()
-
-  if (vErr) throw vErr
-
-  const rows = input.items.map(it => ({
-    venta_id:    venta.id,
-    producto_id: it.producto_id ?? null,
-    descripcion: it.descripcion ?? null,
-    cantidad:    it.cantidad,
-    precio_unit: it.precio_unit,
-    costo_unit:  it.costo_unit,
-  }))
-
-  if (rows.length > 0) {
-    const { error: iErr } = await supabase.from('venta_items').insert(rows)
-    if (iErr) throw iErr
-  }
+  const { data, error } = await supabase.rpc('crear_venta_con_iva', {
+    p_fecha: input.fecha,
+    p_aliado: input.aliado_id ?? null,
+    p_metodo: input.metodo_pago ?? null,
+    p_notas: input.notas ?? null,
+    p_aplica_iva: input.aplica_iva === true,
+    p_items: input.items,
+  })
+  if (error) throw new Error('No se pudo registrar la venta.')
 
   revalidatePath('/crm/ventas')
-  return venta.id as string
+  revalidatePath('/crm/caja')
+  return data as string
 }
 
 export async function deleteVenta(id: string) {

@@ -41,13 +41,14 @@ export default function VentasCalendario({ anio, mes, ventas, productos, aliados
 
   // Totales del mes
   const totales = useMemo(() => {
-    let monto = 0, costo = 0, cantidad = 0
+    let monto = 0, iva = 0, costo = 0, cantidad = 0
     ventas.forEach(v => {
       monto += Number(v.monto_total ?? 0)
+      iva += Number(v.monto_iva ?? 0)
       costo += Number(v.costo_total ?? 0)
       cantidad++
     })
-    return { monto, costo, ganancia: monto - costo, cantidad, ticket: cantidad ? monto / cantidad : 0 }
+    return { monto, costo, ganancia: monto - iva - costo, cantidad, ticket: cantidad ? monto / cantidad : 0 }
   }, [ventas])
 
   const grid = useMemo(() => buildMonthGrid(anio, mes), [anio, mes])
@@ -182,6 +183,9 @@ export default function VentasCalendario({ anio, mes, ventas, productos, aliados
                     </span>
                     <span className="text-sm font-bold text-crm-accent">${Number(v.monto_total ?? 0).toFixed(2)}</span>
                   </div>
+                  {Number(v.monto_iva ?? 0) > 0 && <p className="mb-1 text-xs text-crm-muted">
+                    Subtotal ${(Number(v.monto_total) - Number(v.monto_iva)).toFixed(2)} · IVA ({v.tasa_iva} %) ${Number(v.monto_iva).toFixed(2)}
+                  </p>}
                   <AccesoNota ventaId={v.id} />
                   <div className="space-y-0.5">
                     {(v.items ?? []).map(it => (

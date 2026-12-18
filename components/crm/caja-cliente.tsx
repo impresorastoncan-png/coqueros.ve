@@ -186,7 +186,7 @@ function MovimientoRow({ m }: { m: CajaMovimiento }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const esIngreso = m.tipo === 'ingreso'
-  const esAuto = m.origen === 'venta-auto'
+  const esAuto = m.origen !== 'manual'
   const categoriaLabel = LABEL_CATEGORIA_CAJA[m.categoria as keyof typeof LABEL_CATEGORIA_CAJA] ?? m.categoria
 
   function onDelete() {

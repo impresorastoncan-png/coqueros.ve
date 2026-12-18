@@ -209,6 +209,8 @@ export interface Venta {
   metodo_pago: MetodoPago | null
   notas: string | null
   monto_total: number
+  tasa_iva: number
+  monto_iva: number
   costo_total: number
   ganancia: number
   created_at: string
@@ -221,6 +223,7 @@ export type EstadoPagoVenta = 'pendiente' | 'parcial' | 'pagada'
 export type TipoNotaEntrega = 'consignacion' | 'liquidacion' | 'venta-directa'
 
 export interface NotaEntrega {
+  monto_iva: number
   id: string
   numero: number
   tipo: TipoNotaEntrega
@@ -324,7 +327,7 @@ export interface Objetivo {
 // ─── Caja ────────────────────────────────────────────────────────────────────
 
 export type CajaTipo = 'ingreso' | 'egreso'
-export type CajaOrigen = 'manual' | 'venta-auto'
+export type CajaOrigen = 'manual' | 'venta-auto' | 'iva-auto'
 
 export const CATEGORIAS_INGRESO = ['venta', 'aporte-personal', 'otro-ingreso'] as const
 export const CATEGORIAS_EGRESO = [
@@ -343,7 +346,8 @@ export const CATEGORIAS_EGRESO = [
 export type CategoriaIngreso = typeof CATEGORIAS_INGRESO[number]
 export type CategoriaEgreso = typeof CATEGORIAS_EGRESO[number]
 
-export const LABEL_CATEGORIA_CAJA: Record<CategoriaIngreso | CategoriaEgreso, string> = {
+export const LABEL_CATEGORIA_CAJA: Record<CategoriaIngreso | CategoriaEgreso | 'iva-reservado', string> = {
+  'iva-reservado': 'IVA reservado',
   'venta': 'Venta',
   'aporte-personal': 'Aporte personal',
   'otro-ingreso': 'Otro ingreso',

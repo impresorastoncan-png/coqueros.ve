@@ -26,6 +26,7 @@ export default function NotaEntregaVista({ nota, items, venta }: {
     ...items.map(i => `${i.cantidad} × ${i.descripcion} · ${dinero(i.subtotal)}${i.conteo_actual == null ? '' :
       ` · conteo ${i.conteo_actual}, merma ${i.merma ?? 0}, reposición ${i.reposicion ?? 0}`}`),
     consignacion ? `Valor en consignación ${dinero(nota.total)} · $0.00 a pagar hoy` : `Total ${dinero(nota.total)}`,
+    ...(Number(nota.monto_iva) > 0 ? [`IVA (16 %) ${dinero(nota.monto_iva)}`] : []),
     `Estado de pago — ${cobro}`,
     ...(venta && saldoVenta(venta) > 0 && venta.estado_pago !== 'pagada' ? [`Saldo pendiente ${dinero(saldoVenta(venta))}`] : []),
   ].join('\n'))
@@ -125,6 +126,7 @@ export default function NotaEntregaVista({ nota, items, venta }: {
           </Bloque>
           <Bloque titulo="TOTALES" className="sm:order-first print:order-first">
             <Dato etiqueta="Subtotal" valor={dinero(nota.subtotal)} />
+            {Number(nota.monto_iva) > 0 && <Dato etiqueta="IVA (16 %)" valor={dinero(nota.monto_iva)} />}
             <Dato etiqueta={consignacion ? 'Valor total en consignación' : 'Total a pagar'} valor={dinero(nota.total)} />
             {consignacion ? <p className="mt-2 font-bold">$0.00 a pagar hoy — mercancía en consignación</p> :
               <Dato etiqueta="Estado de pago" valor={cobro} />}
