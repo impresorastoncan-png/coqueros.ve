@@ -60,10 +60,10 @@ export default function BibliotecaContenido() {
   return (
     <section className="space-y-4 rounded-xl border border-crm-line bg-crm-panel p-5">
       <h2 className="text-lg font-bold">Biblioteca del equipo</h2>
-      <p className="text-sm text-crm-muted">Guarda una versión para que el equipo pueda verla en el CRM. MP4, JPG, PNG, WebP, MP3 o WAV, hasta 50 MB.</p>
+      <p className="text-sm text-crm-muted">Guarda una versión para que el equipo pueda verla en el CRM. MP4, WebM, JPG, PNG, MP3 o WAV, hasta 50 MB.</p>
       <form onSubmit={subir} className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1 text-sm font-semibold">Archivo para revisión
-          <input type="file" accept="video/mp4,image/jpeg,image/png,image/webp,audio/mpeg,audio/wav"
+          <input type="file" accept="video/mp4,video/webm,image/jpeg,image/png,image/webp,audio/mpeg,audio/wav"
             onChange={e => setArchivo(e.target.files?.[0])} />
         </label>
         <button className="crm-control" disabled={ocupado || !archivo}>{ocupado ? 'Guardando…' : 'Guardar versión'}</button>

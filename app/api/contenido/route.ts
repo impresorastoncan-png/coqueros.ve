@@ -111,7 +111,15 @@ export async function POST(req: Request) {
 
     if (accion === 'imagen') {
       const apiKey = clave('GEMINI_IMAGE_API_KEY')
-      const referencia = await imagen(form, true)
+      const archivos = form.getAll('referencia')
+      if (archivos.length > 3) throw new ErrorContenido('Puedes cargar hasta tres referencias.', 400)
+      const referencias = archivos.length
+        ? await Promise.all(archivos.map(archivo => {
+          const referencia = new FormData()
+          referencia.set('referencia', archivo)
+          return imagen(referencia, false)
+        }))
+        : [await imagen(form, true)]
       const res = await proveedor(
         'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent',
         'Gemini',
@@ -120,7 +128,9 @@ export async function POST(req: Request) {
           body: JSON.stringify({
             contents: [{ parts: [
               { text: texto(form, 'prompt', 2500) },
-              { inlineData: { mimeType: referencia.mimeType, data: Buffer.from(referencia.bytes).toString('base64') } },
+              ...referencias.map(referencia => ({
+                inlineData: { mimeType: referencia.mimeType, data: Buffer.from(referencia.bytes).toString('base64') },
+              })),
             ] }],
             generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '9:16' } },
           }),
@@ -146,10 +156,10 @@ export async function POST(req: Request) {
       return archivo(await res.arrayBuffer(), 'audio/mpeg')
     }
 
-    if (accion !== 'video' && accion !== 'estado') throw new ErrorContenido('Acción de contenido desconocida.', 400)
+    if (accion !== 'video' && accion !== 'estado' && accion !== 'archivo-video') throw new ErrorContenido('Acción de contenido desconocida.', 400)
     const credencial = clave('HF_CREDENTIALS')
     const headers = { 'Content-Type': 'application/json', Authorization: `Key ${credencial}` }
-    if (accion === 'estado') {
+    if (accion === 'estado' || accion === 'archivo-video') {
       const id = texto(form, 'id', 120)
       const firma = Buffer.from(texto(form, 'firma', 64), 'hex')
       const esperada = autenticarTrabajo(id, user.id, credencial)
@@ -157,6 +167,11 @@ export async function POST(req: Request) {
         throw new ErrorContenido('No tienes acceso a esta generación.', 403)
       }
       const data = await (await proveedor(`${baseVideo}/requests/${id}/status`, 'Higgsfield', { headers })).json()
+      if (accion === 'archivo-video') {
+        if (data.status !== 'completed') throw new ErrorContenido('La animación aún no está disponible.', 409)
+        const resultado = await proveedor(urlHttps(data.video?.url), 'Higgsfield', { redirect: 'error' })
+        return new Response(resultado.body, { headers: { 'Content-Type': 'video/mp4', 'Cache-Control': 'no-store' } })
+      }
       return Response.json({
         estado: data.status,
         ...(data.status === 'completed' && { url: urlHttps(data.video?.url) }),
